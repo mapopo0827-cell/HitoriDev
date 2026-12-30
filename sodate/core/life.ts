@@ -207,7 +207,14 @@ const EVENTS_A = {
     text: ['{n}さんから連絡が来た。「最近、忙しい？ しばらく会ってないよね」'],
     more: ['', '', '「次は、もう言わないと思う」'],
     pick: [
-      { t: '「今週末、会おう」', near: 8, st: -6, pay: 2, meet: 1, out: '駅前で待ち合わせた。会ってすぐ、2人とも同じ店の話をした。' },
+      {
+        t: '「今週末は、2人で過ごそう」',
+        near: 8,
+        st: -6,
+        pay: 2,
+        meet: 1,
+        out: '駅前で待ち合わせた。会ってすぐ、2人とも同じ店の話をした。',
+      },
       { t: '「ごめん、今は仕事が大変で」', near: -12, sorry: 1, out: '「わかった。体に気をつけて」。返事は、いつもより短かった。' },
     ],
   },
@@ -433,6 +440,20 @@ const ENDS: Record<EndId, { name: string; how: string; text: string; small?: str
     small: '机の上に、12年分のノートが積んである。最初の1冊には「環境構築、難しい」と書いてあった。今なら、5分でできる。',
   },
 };
+// 一緒に暮らしているときの文。選択肢と効果は EVENTS と同じ
+const LIVED: Partial<Record<LifeEventId, { text: string[]; outs: string[] }>> = {
+  warn: {
+    text: ['夜遅くに帰ると、{n}さんが起きて待っていた。「最近、忙しい？ 一緒に暮らしてるのに、全然話せてないよね」'],
+    outs: [
+      '近所の店で、ゆっくり夕ごはんを食べた。帰り道は、2人とも少し遠回りをした。',
+      '「わかった。先に寝るね」。返事は、いつもより短かった。',
+    ],
+  },
+  bye: {
+    text: ['家に帰ると、{n}さんがテーブルで待っていた。', '「一緒に暮らしてるのに、ずっと、待っている側だった。もう、終わりにしたい」'],
+    outs: ['週末、{n}さんの荷物が運ばれていって、歯ブラシが1本になった。しばらく、仕事も手につきそうにない。'],
+  },
+};
 const OK = 8,
   WARN = 5,
   BYE = 8,
@@ -588,8 +609,12 @@ function month(st: State, p: Doing, rep: Report, h: Helpers) {
   if (l.near >= 75 && st.month - l.at >= 24 && !L.lived && st.month >= (L.wait.home || 0) && l.miss < 3) push(L, 'home', rep);
 }
 const first = (st: State): LifeEventId | undefined => st.life.evs[0],
-  evOf = (st: State, id: Exclude<LifeEventId, 'gokon'>): LifeEvent =>
-    id === 'love' ? { ...LOVERS[st.life.love!.k].ev, who: 'love' } : EVENTS[id];
+  evOf = (st: State, id: Exclude<LifeEventId, 'gokon'>): LifeEvent => {
+    if (id === 'love') return { ...LOVERS[st.life.love!.k].ev, who: 'love' };
+    const e = EVENTS[id],
+      v = st.life.lived ? LIVED[id] : undefined;
+    return v ? { ...e, text: v.text, pick: e.pick.map((x, i) => ({ ...x, out: v.outs[i] })) } : e;
+  };
 function view(st: State) {
   // いちばん前の出来事。文に名前を入れて返す
   const L = st.life,

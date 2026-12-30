@@ -162,7 +162,7 @@ function LifeView({ st }: { st: State }) {
           name={`${Life.who(love).name}さん`}
           sub={`恋人・${Life.LOVERS[love.k].job}${life.lived ? '・一緒に暮らしている' : ''}`}
           value={love.near}
-          note={`${Life.LOVERS[love.k].good}。${love.miss < 1 ? '最近会ったばかり' : `${Math.ceil(love.miss)}か月会っていない`}`}
+          note={`${Life.LOVERS[love.k].good}。${sinceMet(love.miss, !!life.lived)}`}
         />
       )}
       {metNao && (
@@ -251,4 +251,10 @@ function Restart({ name, onWipe }: { name: string; onWipe: () => void }) {
       )}
     </div>
   );
+}
+
+/** 最後に会ってからのこと。一緒に暮らしているなら、2人で過ごす時間のこと */
+function sinceMet(miss: number, lived: boolean) {
+  if (lived) return miss < 1 ? '最近、2人でゆっくり過ごした' : '2人でゆっくり過ごす時間が、減っている';
+  return miss < 1 ? '最近会ったばかり' : `${Math.ceil(miss)}か月会っていない`;
 }

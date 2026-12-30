@@ -595,6 +595,14 @@ for (const [id, who_, at] of [
   date(26);
   assert(a.life.lived, 'デートを重ねると一緒に暮らせる');
   assert.equal(F.ending(a).end, 'pair');
+  for (const id of ['warn', 'bye'] as const) {
+    const b: State = JSON.parse(JSON.stringify(a)); // 一緒に暮らしていたら、会っていないとは言わない
+    b.life.evs = [id];
+    const all = (x: State) => [...F.view(x)!.text!, ...F.view(x)!.pick!.map((p) => p.t + p.out)].join();
+    assert(!/会って|会お|駅前|呼び出/.test(all(b)) && /一緒に暮らしてる/.test(all(b)), all(b));
+    b.life.lived = 0;
+    assert(!/一緒に暮らしてる/.test(all(b)));
+  }
   a.jobs.ok = 8;
   a.life.goal = 'work';
   assert.equal(F.ending(a).end, 'work');
