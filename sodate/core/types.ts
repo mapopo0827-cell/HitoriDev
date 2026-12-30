@@ -56,7 +56,9 @@ export interface Job {
   by?: readonly [CatId, CatId];
 }
 export interface Major {
+  old?: 1; // 前の版の専攻。面接では選べない
   name: string;
+  eg: string; // ふくまれる学部の例
   note: string;
   up: Deltas | null;
   start: Deltas;

@@ -37,8 +37,8 @@ export function Interview() {
     name: () => <NamePage {...{ name, setName, hair, setHair, sex, setSex }} onDone={(clean) => go('major', { name: clean, hair, sex })} />,
     major: () => (
       <>
-        <p>「{who.name}さんですね。学生時代は、何を専攻していましたか」</p>
-        <Choices of={D.MAJORS} onPick={(major) => go('past', { major })} />
+        <p>「{who.name}さんですね。これまで、何を学んできましたか」</p>
+        <Majors onPick={(major) => go('past', { major })} />
       </>
     ),
     past: () => (
@@ -73,7 +73,7 @@ export function Interview() {
     ),
   };
   return (
-    <section className="iv">
+    <section className={step === 'major' ? 'iv pick' : 'iv'}>
       <div className="room">
         <Scene html={Art.interview()} />
       </div>
@@ -91,13 +91,21 @@ const Foot = ({ label, onClick }: { label: string; onClick: () => void }) => (
     </Btn>
   </div>
 );
-function Choices<K extends MajorId | PastId | NatureId>({
-  of,
-  onPick,
-}: {
-  of: Record<K, { name: string; note: string }>;
-  onPick: (k: K) => void;
-}) {
+/** 学んできたこと。自分に近いものを例から探せるように、2列で全部を1画面に出す */
+const Majors = ({ onPick }: { onPick: (k: MajorId) => void }) => (
+  <div className="opts majors">
+    {entries(D.MAJORS)
+      .filter(([, v]) => !v.old)
+      .map(([k, v]) => (
+        <Btn key={k} look="opt" onClick={() => onPick(k)}>
+          <b>{v.name}</b>
+          <small>{v.eg}</small>
+          <small className="up">{v.note}</small>
+        </Btn>
+      ))}
+  </div>
+);
+function Choices<K extends PastId | NatureId>({ of, onPick }: { of: Record<K, { name: string; note: string }>; onPick: (k: K) => void }) {
   return (
     <div className="opts">
       {(entries(of) as [K, { name: string; note: string }][]).map(([k, v]) => (

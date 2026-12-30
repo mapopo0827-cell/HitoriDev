@@ -17,7 +17,25 @@ const M = S.MONTH;
 const drop = (a: object, ...ks: string[]) => ks.forEach((k) => delete (a as Record<string, unknown>)[k]);
 /** キーの名前を型つきで取り出す */
 const keys = <T extends object>(o: T | undefined) => Object.keys(o ?? {}) as (keyof T & string)[];
+// 面接で選べる専攻
+const MAJORS = keys(D.MAJORS).filter((m) => !D.MAJORS[m].old);
 const who = (major: MajorId = 'info', past: PastId = 'game') => ({ name: 'A', hair: 0, major, past });
+assert.equal(MAJORS.length, 8);
+for (const m of MAJORS) {
+  const { start, say, eg } = D.MAJORS[m];
+  assert.equal(
+    keys(start).reduce((a, k) => a + start[k]!, 0),
+    8,
+    m + ' は、最初の能力の合計がほかと同じ',
+  );
+  assert(say && eg, m);
+}
+{
+  const a = S.fix(JSON.parse(JSON.stringify(S.fresh(who('arts'), 0, 1)))); // 前の版の「文系」の記録
+  assert.equal(D.MAJORS[a.major].name, '文系');
+  S.add(a, 'code', 'js');
+  assert(S.gains(a, a.plan[0]).impl! > 0);
+}
 assert.equal(keys(D.SKILLS).length, 57);
 assert.equal(D.TALKS.length, 44);
 assert.equal(new Set(D.TALKS.map((t) => t.id)).size, 44);
@@ -832,7 +850,7 @@ interface Played extends State {
 // 遊び方: 題材の好みと行動の好みを決めて6年間育てる
 function play(seed: number, themes: SkillId[], acts: ActId[], o: Way = {}): Played {
   const a = S.fresh(
-    { ...who(o.major || keys(D.MAJORS)[seed % 5], o.past || keys(D.PASTS)[seed % 4]), nature: o.nature },
+    { ...who(o.major || MAJORS[seed % MAJORS.length], o.past || keys(D.PASTS)[seed % 4]), nature: o.nature },
     0,
     seed * 7919 + 1,
   ) as Played;
@@ -951,7 +969,7 @@ if (part('free'))
   console.log(
     '予定を入れず放置だけ:',
     tally(300, (i) => {
-      const a = S.fresh(who(keys(D.MAJORS)[i % 5], keys(D.PASTS)[i % 3]), 0, i * 31 + 7);
+      const a = S.fresh(who(MAJORS[i % MAJORS.length], keys(D.PASTS)[i % 3]), 0, i * 31 + 7);
       S.advance(a, 99 * M);
       S.evolve(a);
       S.turn(a, 'stay', 99 * M);
@@ -1004,14 +1022,22 @@ if (part('title')) {
   );
 }
 if (part('major'))
-  for (const m of keys(D.MAJORS))
+  for (const m of MAJORS)
     console.log(
       '専攻',
       D.MAJORS[m].name,
       '| 広く遊ぶ',
       tally(300, (i) => play(i, T, mix, { major: m }).job),
-      '| インフラをねらう',
-      tally(100, (i) => play(i, want.infra, mix, { major: m }).job),
+      '| ねらって届いた数/50',
+      keys(want)
+        .map((w) => w + Array.from({ length: 50 }, (_, i) => +(play(i, want[w], mix, { major: m }).job === w)).reduce((a, b) => a + b))
+        .join(' '),
+      '| 能力の合計',
+      Math.round(
+        Array.from({ length: 100 }, (_, i) => Object.values(play(i, T, mix, { major: m }).stats).reduce((a, b) => a + b)).reduce(
+          (a, b) => a + b,
+        ) / 100,
+      ),
       '| 画面をねらう 得点',
       Math.round(
         Array.from({ length: 100 }, (_, i) => S.scores(play(i, want.front, mix, { major: m })).front).reduce((a, b) => a + b) / 100,
@@ -1228,7 +1254,7 @@ if (part('self')) {
       m: Record<string, number> = {};
     let c = 0;
     for (let i = 0; i < 100; i++) {
-      const a = S.fresh({ ...who(keys(D.MAJORS)[i % 5]), nature: keys(D.NATURES)[i % 5] }, 0, i * 97 + 1);
+      const a = S.fresh({ ...who(MAJORS[i % MAJORS.length]), nature: keys(D.NATURES)[i % 5] }, 0, i * 97 + 1);
       let x = i + 1;
       const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
       for (let t = 1; a.month < 72; t++) {
@@ -1281,7 +1307,7 @@ if (part('life')) {
     type Lived = { a: State; bye: number; e: ReturnType<typeof F.ending> };
     const rs: Lived[] = [];
     for (let i = 0; i < 200; i++) {
-      const a = S.fresh(who(keys(D.MAJORS)[i % 5]), 0, i * 131 + 3);
+      const a = S.fresh(who(MAJORS[i % MAJORS.length]), 0, i * 131 + 3);
       let x = i + 1,
         t = 0,
         bye = 0;

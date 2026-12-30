@@ -29,7 +29,7 @@ export function Status({ st, face, onLearn, onWipe }: Props) {
       <header className="top">
         <div>
           <h1>ステータス</h1>
-          <p>{`${st.name}・${D.MAJORS[st.major].name}・${jobName(st)}`}</p>
+          <p>{`${st.name}（${D.MAJORS[st.major].name}）・${jobName(st)}`}</p>
         </div>
         <p className="age">{when(st.month)}</p>
       </header>

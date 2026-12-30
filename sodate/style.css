@@ -132,3 +132,6 @@ summary span:last-of-type,.stat span:last-child{text-align:right}
 .jobname{color:var(--ink);font-size:15px;margin-bottom:2px}
 .quiz{font-size:18px;word-break:auto-phrase}
 .room.flip .scene{transform:rotate(180deg)}.bugs li{display:flex;justify-content:space-between;gap:8px}.bugs b{font-weight:400}.got.miss{background:#f7d9cf}
+/* 専攻: 8つが1画面に入るように、部屋は面接官のまわりだけを見せる */
+.iv.pick .room{height:158px}.iv.pick .scene{margin-top:max(-37.5vw,-180px)}.iv.pick .talk{padding-top:12px;gap:8px}
+.majors{grid-template-columns:1fr 1fr;gap:7px}.majors .opt{padding:5px 8px 9px;line-height:1.35}.majors .opt b{font-size:16px}.majors small{word-break:auto-phrase}.majors .up{color:var(--gs)}
