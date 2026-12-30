@@ -260,7 +260,8 @@ const OFFICES = {
 };
 for (const k in OFFICES) { const o = OFFICES[k]; o.id = k; o.work = { ...SKIN.work, ...o.skin, scene: o.scene }; o.meet = { ...SKIN.office, ...o.skin }; }
 const officeId = st => [...(st && st.path || [])].reverse().find(k => OFFICES[k]) || 'first', officeOf = () => OFFICES[officeId(cur && cur.st)]; // いちばん最近に移った先
-const mate = k => { const far = cur && cur.st.far && cur.st.far[k], i = k === 'miura' ? 0 : 1; return far ? officeOf().staff[i] : i ? PEER : SENIOR; };
+const many = () => !!(cur && cur.st && cur.st.odd && cur.st.odd.evs.includes('many')); // 全員が三浦さんになっている
+const mate = k => { if (many()) return SENIOR; const far = cur && cur.st.far && cur.st.far[k], i = k === 'miura' ? 0 : 1; return far ? officeOf().staff[i] : i ? PEER : SENIOR; };
 function worker(g, now, f, sit) { // 働いている主人公の1コマ。sit は本を読むときの高さ
   const act = me.act, [x, y] = me.pos, tap = now - me.tap < 1.1;
   if (me.walk) body(g, me.p, 'walk', me.dir[0], f % 4, me.dir[1], x, y);
@@ -320,10 +321,12 @@ function blanket(g, f) { // 失恋した月。クッションの上で、毛布�
   const [x, y] = AT.sit, [X, Y] = iso(x, y, 3).map(Math.round), b = f % 16 < 8 ? 0 : 1; body(g, me.p, 'sit', false, 0, false, x, y, -1); const C = '#8fa6cf', D = '#6c83b0', q = (a, c, w, h, k) => L(g, X + a, Y + c, w, h, k); q(-11, -11 + b, 22, 15 - b, INK); q(-10, -13 + b, 20, 2, INK); q(-10, -11 + b, 20, 14 - b, C); q(-9, -12 + b, 18, 1, light(C, .3)); q(-4, -11 + b, 2, 12, D); q(5, -9 + b, 2, 10, D); q(-10, 1, 20, 2, D); for (const a of [-7, 0, 7]) q(a, -5 + b, 2, 2, '#dfe8f7'); if (f % 14 < 7) { q(-3, -17, 1, 2, '#6cc3e8'); }
 }
 function still(end, st, big) { // 34歳の春の1枚
-  const keep = [cur, me.act, me.walk, me.p, me.joy, me.st], [c, g] = layer(178, H), hall = end === 'work' && big, S = hall ? OUT.live : ['boss', 'love', 'hit'].includes(end) ? SKIN.office : SKIN.home, [r, rg] = layer(178, H), [v, vg] = layer(178, H), it = [], add = (d, fn) => it.push([d, fn]), B = (p, pose, x, y, z = 0, back = false, flip = false, fr = 0) => add(x + y + .1, () => body(g, p, pose, back, fr, flip, x, y, z));
+  const keep = [cur, me.act, me.walk, me.p, me.joy, me.st], [c, g] = layer(178, H), hall = end === 'work' && big, S = hall ? OUT.live : ['boss', 'love', 'hit', 'many'].includes(end) ? SKIN.office : SKIN.home, [r, rg] = layer(178, H), [v, vg] = layer(178, H), it = [], add = (d, fn) => it.push([d, fn]), B = (p, pose, x, y, z = 0, back = false, flip = false, fr = 0) => add(x + y + .1, () => body(g, p, pose, back, fr, flip, x, y, z));
   cur = { st, act: 'rest', place: 'home', gone: true, still: true }; me.act = 'gone'; me.walk = null; me.st = st; const look = x => human(st.job || 'none', st.hair, x, st.name, st.look), joy = look('happy'); me.p = look('ok'); me.joy = joy;
   rg.translate(89, OY); vg.translate(89, OY); shell(rg, S, TIME.day, 'spring', !hall && st.furn.includes('board'), 'day', vg); g.translate(89, OY); const l = st.life.love, f = 1;
   if (hall) { add(1, () => put(g, fur('stage'), 1.2, .35)); add(2.4, () => { onX(g, 0, 1.4, 3.6, 20, 40, '#fff6dc'); onX(g, 0, 1.6, 2.4, 25, 34, CY); onX(g, 0, 2.6, 3.4, 34, 36, '#8a74cf'); onX(g, 0, 2.6, 3.2, 29, 31, '#8a74cf'); }); add(2.5, () => body(g, joy, 'talk', false, 1, false, 2.9, 1.3, 8)); const ps = [fan(0), fan(1), fan(2), PEER, SENIOR, nao()]; for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) { const x = .8 + i * 1.05, y = 3 + j * 1.15; B(ps[(i * 2 + j) % 6], 'stand', x, y, 0, true); } }
+  else if (end === 'many') { // big は人数
+    const at = big > 12 ? [7, 6, .78, .5, .45] : big > 3 ? [4, 3, 1.15, .8, .8] : [3, 1, 1.3, 1.3, 2.2], [nx, ny, s, x0, y0] = at; let n = 0; for (let j = 0; j < ny; j++) for (let i = 0; i < nx && n < big; i++, n++) B(SENIOR, big <= 3 && i === 1 ? 'talk' : 'stand', x0 + i * s, y0 + j * s, 0, false, (i + j) % 2 === 1, 1); B(look('tired'), 'stand', 5.1, 5.1); }
   else if (end === 'boss') { // 会議中に眠っていた
     const chief = human('none', 0, 'tired', '部長', { wear: 3, top: '#4a4a5c', color: '#8a8f98', style: 0, glass: 'square' }); add(5.6, () => put(g, fur('table', 3.2), 1.1, 2)); B(SENIOR, 'sit', 1.3, 1.3, 5); B(PEER, 'sit', 2.3, 1.3, 5); B(chief, 'talk', 4.6, 2.2, 0, false, true, 1); add(8, () => put(g, fur('chair'), 2.6, 3.9)); B(look('tired'), 'sit', 2.6, 3.9, 5); add(20, () => { const [X, Y] = iso(4.6, 2.2, 40).map(Math.round); for (const [x, y, w, h] of [[-4, 0, 3, 1], [-2, -2, 1, 3], [1, 0, 3, 1], [1, -2, 1, 3], [-4, 3, 3, 1], [-2, 3, 1, 3], [1, 3, 3, 1], [1, 3, 1, 3]]) L(g, X + 6 + x, Y + y, w, h, '#e2574c'); }); }
   else if (end === 'love' || end === 'hit') { const hd = human('none', 0, 'happy', '早川', { wear: 3, top: '#6fb3d1', color: '#a8643a', style: 2 }); add(3.4, () => { put(g, fur('table', 2), 1.6, 1.2); put(g, fur('laptop'), 2.4, 1.5, 12); });
@@ -333,7 +336,7 @@ function still(end, st, big) { // 34歳の春の1枚
   else if (end === 'wake') { homeItems(add, g, 0, f); add(5.5, () => body(g, look('tired'), 'sit', false, 0, false, AT.bed[0] + .95, AT.bed[1] + .75, 11)); if (st.life.cat) add(9, () => { const [X, Y] = iso(3.6, 4).map(Math.round); cat(g, X, Y, 'sleep', 1); }); }
   else { homeItems(add, g, 0, f); if (end === 'pair') { B(joy, 'sip', 2.4, 4.4); B(lover(l, 'happy'), 'sip', 3.5, 3.4, 0, false, true); add(20, () => { const [X, Y] = iso(2.95, 3.9, 42).map(Math.round); heart(g, X, Y); }); } else if (end === 'crew') { B(joy, 'cheer', 3.5, 3.5, 1); B(nao('happy'), 'cheer', 4.6, 3.1, 0); B(fan(0), 'cheer', 2.6, 4.2); B(fan(1), 'cheer', 3.4, 5.1); B(fan(2), 'cheer', 4.6, 4.6, 1); B(PEER, 'cheer', 5.4, 3.9); } else if (end === 'cat') { B(joy, 'sitsip', 3.7, 4, -1); add(8.5, () => { const [X, Y] = iso(4.5, 3.6).map(Math.round); cat(g, X, Y, 'sleep', 0); }); } else B(joy, 'read', 3.7, 4, -1); if (st.life.cat && end !== 'cat') add(9.8, () => { const [X, Y] = iso(5.2, 4.9).map(Math.round); cat(g, X, Y, 'sit', 1); }); }
   it.sort((p, q) => p[0] - q[0]).forEach(x => x[1]()); g.globalCompositeOperation = 'destination-over'; g.drawImage(outlined(r, '#3a2c46'), -89, -OY); flat(g, .1, .1, S.N + .45, S.N + .45, -10, '#2a214033'); [cur, me.act, me.walk, me.p, me.joy, me.st] = keep;
-  const o = crop(c); return `<img class="px life" src="${o.toDataURL()}" alt="${Life.ENDS[end] ? Life.ENDS[end].name + 'の様子' : { giant: '部屋いっぱいのねこ', wake: 'ベッドで目を覚ましたところ', boss: '部長が怒っている会議室', love: '早川さんが話している', hit: '早川さんが飛んでいく' }[end]}" draggable="false">`;
+  const o = crop(c); return `<img class="px life" src="${o.toDataURL()}" alt="${Life.ENDS[end] ? Life.ENDS[end].name + 'の様子' : { giant: '部屋いっぱいのねこ', wake: 'ベッドで目を覚ましたところ', boss: '部長が怒っている会議室', love: '早川さんが話している', hit: '早川さんが飛んでいく', many: big + '人の三浦さんに囲まれている' }[end]}" draggable="false">`;
 }
 let greet = 0; const granny = (st, act, late) => !!(OFFICES[officeId(st)].granny && !late && act !== 'project' && st.month % 3 !== 2); // 番台のおばあさんがいるか
 function workItems(add, g, now, f) { // 職場。奥の列に同期と主人公、手前に先輩
@@ -346,7 +349,8 @@ function workItems(add, g, now, f) { // 職場。奥の列に同期と主人公�
     if (act === 'ask' && !me.walk) add(5.9, () => body(g, mate('miura'), f % 12 < 6 ? 'stand' : 'talk', false, f >> 1, false, 2.9, 3)); else add(5.3, () => body(g, mate('miura'), now % 11 < 8 ? 'type' : 'sit', false, f >> 1, true, 1.6, 3.1, 5));
   }
   for (const [d, k, x, y, z, v] of O.items) add(d, () => P(k, x, y, z, v));
-  if (granny(cur.st, act, late)) add(6.6, () => { const t = now % 23, p = now < greet ? 'sitcheer' : t > 9 && t < 12 ? 'sitsip' : t > 17 && t < 18.4 ? 'sitcheer' : t < 9 ? 'type' : 'sit'; body(g, GRANNY, p, false, p === 'type' ? f >> 1 : 0, false, .8, 5.05, 11); }); // 番台のおばあさん。3か月に2か月いる
+  if (many()) [[3.5, 4.5], [2.5, 5.3], [3.7, 5.6], [5.4, 2.6], [5.5, 4], [1.6, 5.6], [4.4, 3.8], [3.9, 2.7]].forEach(([x, y], i) => { if (cur.gone || Math.hypot(x - me.pos[0], y - me.pos[1]) > .75) add(x + y + .1, () => body(g, SENIOR, (f + i * 7) % 40 < 8 ? 'talk' : 'stand', false, f >> 1, i % 2 === 1, x, y)); });
+  if (granny(cur.st, act, late)) add(6.6, () => { const t = now % 23, p = now < greet ? 'sitcheer' : t > 9 && t < 12 ? 'sitsip' : t > 17 && t < 18.4 ? 'sitcheer' : t < 9 ? 'type' : 'sit'; body(g, many() ? SENIOR : GRANNY, p, false, p === 'type' ? f >> 1 : 0, false, .8, 5.05, 11); }); // 番台のおばあさん。3か月に2か月いる
   if (!cur.gone) add(act === 'book' && !me.walk && !me.brk ? 10 : me.pos[0] + me.pos[1] + .1, () => worker(g, now, f, O.sit ?? 6));
 }
 function homeItems(add, g, now, f) {
@@ -375,7 +379,7 @@ function officeItems(add, g, f, kind) {
     add(3, () => put(g, fur('chair'), 2, 1.4)); add(4.4, () => put(g, fur('chair'), 3.6, 1.4)); add(3.45, () => body(g, BOSS, 'sit', false, 0, false, 2, 1.4, 5)); add(5.05, () => body(g, mate('miura'), f % 16 < 8 ? 'type' : 'sit', false, f >> 1, true, 3.6, 1.4, 5)); add(5.6, () => put(g, fur('table', 3), 1.3, 1.9)); add(8, () => put(g, fur('chair'), 3.6, 4.3)); add(1.3, () => put(g, fur('plant'), .6, .6)); return;
   }
   add(1, () => put(g, fur('board'), .7, .03, 18)); add(6, () => put(g, fur('table', 2.4), 1.9, 2.1)); add(9, () => put(g, fur('plant'), 5.1, .6));
-  add(6.6, () => body(g, me.p, f % 12 < 7 ? 'talk' : 'stand', false, f >> 1, false, 1.6, 4.1)); add(7.5, () => body(g, BOSS, f % 12 < 7 ? 'stand' : 'talk', false, f >> 1, true, 4.6, 2.3));
+  add(6.6, () => body(g, me.p, f % 12 < 7 ? 'talk' : 'stand', false, f >> 1, false, 1.6, 4.1)); add(7.5, () => body(g, many() ? SENIOR : BOSS, f % 12 < 7 ? 'stand' : 'talk', false, f >> 1, true, 4.6, 2.3));
 }
 function paint(now = performance.now() / 1000) {
   const cv = document.querySelector('canvas.scene'); if (!cv) return; const kind = cv.dataset.scene, box0 = cv.parentNode.clientWidth; if (!box0) return;

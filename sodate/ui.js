@@ -126,12 +126,15 @@ function garble() { // 見た目の文字だけを化けさせる。直す入口
 function fixView(note, ok) {
   const b = Odd.bugs(st)[0], left = Odd.bugs(st).map(x => x.id); show(`<h2>${Odd.TITLES.glitch}</h2><ul class="list bugs">${Odd.BUGS.map(x => `<li>${x.name}<b>${left.includes(x.id) ? 'まだ' : '直った'}</b></li>`).join('')}</ul>${note ? `<p class="got ${ok ? '' : 'miss'}" role="status">${note}</p>` : ''}<p><b>${b.name}</b></p><p>${b.text}</p><p>どう直す？</p><div class="opts">${b.a.map((t, i) => btn('repair:' + i, `<b>${t}</b>`, 'opt')).join('')}</div>${btn('later', 'あとで直す', 'link')}`);
 }
+function manyView(note, ok) {
+  const r = Odd.round(st); show(`<div class="endhead"><h2>${Odd.TITLES.many}</h2>${Art.still('many', st, r.n)}</div>${note ? `<p class="got ${ok ? '' : 'miss'}" role="status">${note}</p>` : ''}<p>${r.text}</p><p class="quiz">${r.ask}</p><div class="opts">${r.a.map((t, i) => btn('real:' + i, `<b>${t}</b>`, 'opt')).join('')}</div>${btn('later', 'あとで探す', 'link')}`);
+}
 function oddCard() {
-  const id = Odd.first(st); if (!id || st.wait) return ''; return `<section class="offer meet"><div class="${id === 'glitch' ? '' : 'who'}">${id === 'pair' ? face('haya', { face: 'happy' }) : id === 'glitch' ? '' : Art.catPic()}<div><p>${{ feed: '家具', giant: '朝、目が覚めると', pair: '次の日', glitch: 'あれ…？' }[id]}</p><h2>${Odd.TITLES[id]}</h2></div></div>${btn('odd', id === 'feed' ? '量を決める' : id === 'giant' ? '……？' : id === 'glitch' ? '直す' : '話を聞く', 'go')}</section>`;
+  const id = Odd.first(st); if (!id || st.wait) return ''; return `<section class="offer meet"><div class="${id === 'glitch' ? '' : 'who'}">${id === 'pair' ? face('haya', { face: 'happy' }) : id === 'many' ? face('miura') : id === 'glitch' ? '' : Art.catPic()}<div><p>${{ feed: '家具', giant: '朝、目が覚めると', pair: '次の日', glitch: 'あれ…？', many: '職場' }[id]}</p><h2>${Odd.TITLES[id]}</h2></div></div>${btn('odd', id === 'feed' ? '量を決める' : id === 'giant' ? '……？' : id === 'glitch' ? '直す' : id === 'many' ? '本物を探す' : '話を聞く', 'go')}</section>`;
 }
 function oddView() {
   const id = Odd.first(st); if (!id) return next();
-  if (id === 'feed') return feedView(); if (id === 'glitch') return fixView();
+  if (id === 'feed') return feedView(); if (id === 'glitch') return fixView(); if (id === 'many') return manyView();
   if (id === 'pair') return show(`<div class="endhead"><h2>${Odd.TITLES.pair}</h2>${Art.still('love', st)}</div><p>早川さんが、2人で書いたコードを、やさしい目で見つめている。</p><p>「これは、ふたりの愛の共同制作さ」</p><p>「君さえよければ、これから死ぬまで毎週、この僕たちの子どもを育てていかないか」</p><div class="opts">${btn('hit', '<b>……</b>', 'opt')}</div>`);
   const z = Odd.quiz(st); show(`<div class="endhead"><h2>${Odd.TITLES.giant}</h2>${Art.still('giant', st)}</div><p>部屋が、ねこでいっぱいになっている。ドアも、窓も、開かない。</p><p>ねこが、低い声で言った。「${z.theme}のクイズだ。当てたら、どいてやろう」</p><p class="quiz">${z.q}</p><div class="opts">${z.a.map((t, i) => btn('guess:' + i, `<b>${t}</b>`, 'opt')).join('')}</div>`);
 }
@@ -139,7 +142,7 @@ function feedView() { show(`<h2>ごはんの量を決める</h2><p>${Odd.FEEDER.
 function hitView() { show(`<div class="endhead">${Art.still('hit', st)}</div><p>「しまった。うっかり殴ってしまった」</p>${btn('wake', '……あれ？', 'go')}`); }
 const stressChip = n => `<p class="chips"><span class="chip ${n > 0 ? 'down' : ''}">ストレス ${n > 0 ? '+' : '−'}${Math.abs(n)}</span></p>`;
 function wokeView(r) { // 目が覚めた
-  const bad = r.id === 'giant' && !r.ok, say = r.id === 'glitch' ? ['部屋が、元の向きに戻った。全部直った。そう思ったところで、目覚ましが鳴った。', '「あれ…？ 夢…？」', `急いで月給を確かめた。ちゃんと${yen(st.salary)}ある。枕もとのメモには、自分の字で「理由も書くこと」とあった。`] : r.id === 'pair' ? ['「あれ…？ 夢…？」', S.near(st, 'haya') ? '職場に行くと、早川さんが左のほおをさすっていた。「朝から、なぜか痛いんだよね」' : '早川さんから連絡が来た。「朝から、なぜか左のほおが痛いんだけど」'] : r.ok ? ['「正解だ」。ねこの声が、遠くなっていく。', '「あれ…？ 夢…？」', 'ねこは、いつもの大きさで眠っている。ごはん機の設定は、なぜか「適量」になっていた。'] : [`「はずれだ。正解は、${r.right}」。ねこが、のしかかってくる。`, '「……おい、聞いているのか！」', '目の前で、部長が怒っていた。会議中に眠っていたらしい。寝言で「ねこが大きい」と言ったそうだ。'];
+  const bad = r.id === 'giant' && !r.ok, say = r.id === 'many' ? ['「当たり」。本物の三浦さんは、飴を1つくれた。', '「あれ…？ 夢…？」', S.near(st, 'miura') ? '職場に行くと、三浦さんは1人だけだった。ただ、昨日出したコードには、コメントが38件ついていた。' : '三浦さんから、連絡が来ていた。「変な夢を見た。あなたが38人いた」'] : r.id === 'glitch' ? ['部屋が、元の向きに戻った。全部直った。そう思ったところで、目覚ましが鳴った。', '「あれ…？ 夢…？」', `急いで月給を確かめた。ちゃんと${yen(st.salary)}ある。枕もとのメモには、自分の字で「理由も書くこと」とあった。`] : r.id === 'pair' ? ['「あれ…？ 夢…？」', S.near(st, 'haya') ? '職場に行くと、早川さんが左のほおをさすっていた。「朝から、なぜか痛いんだよね」' : '早川さんから連絡が来た。「朝から、なぜか左のほおが痛いんだけど」'] : r.ok ? ['「正解だ」。ねこの声が、遠くなっていく。', '「あれ…？ 夢…？」', 'ねこは、いつもの大きさで眠っている。ごはん機の設定は、なぜか「適量」になっていた。'] : [`「はずれだ。正解は、${r.right}」。ねこが、のしかかってくる。`, '「……おい、聞いているのか！」', '目の前で、部長が怒っていた。会議中に眠っていたらしい。寝言で「ねこが大きい」と言ったそうだ。'];
   show(`<div class="endhead">${Art.still(bad ? 'boss' : 'wake', st)}</div>${say.map(t => `<p>${t}</p>`).join('')}${stressChip(r.st)}${lifeEnd()}`);
 }
 const dreamt = id => { if (!book.dreams.includes(id)) book.dreams.push(id); };
@@ -158,7 +161,7 @@ function nature() { // いまの性格と、近づき方
   return `<h2 class="sec">性格</h2><section class="card nature"><p><b>${D.NATURES[st.kind].name}</b>${D.NATURES[st.kind].note}</p><details><summary><b>変わり方を見る</b></summary>${ks.map(k => `<div${k === st.kind ? ' class="on"' : ''}><b>${D.NATURES[k].name}</b>${bar(m[k] / max * 100)}<small>${D.NATURES[k].up}で近づく</small></div>`).join('')}<p class="sub">最近の過ごし方で、少しずつ変わります。能力の伸びには影響しません。</p></details></section>`;
 }
 function people() { // ステータスに出す、2人との仲
-  return `<h2 class="sec">職場の人</h2>${Object.entries(D.PEOPLE).map(([k, p]) => `<section class="card who">${face(k)}<div><b>${p.name}さん</b><small>${p.role}${S.near(st, k) ? '' : '・今は別の会社'}</small>${bar(st.bond[k])}<small>${S.bondOf(st, k)}。${S.near(st, k) ? p.up : '出来事の返事で、仲が深まる'}</small></div></section>`).join('')}`;
+  return `<h2 class="sec">職場の人</h2>${Object.entries(D.PEOPLE).map(([k, p]) => `<section class="card who">${face(st.odd.evs.includes('many') ? 'miura' : k)}<div><b>${st.odd.evs.includes('many') ? '三浦' : p.name}さん</b><small>${p.role}${S.near(st, k) ? '' : '・今は別の会社'}</small>${bar(st.bond[k])}<small>${S.bondOf(st, k)}。${S.near(st, k) ? p.up : '出来事の返事で、仲が深まる'}</small></div></section>`).join('')}`;
 }
 function purse() { // 部屋のすぐ下。貯金と、買えるものがあるか
   const left = Object.keys(D.FURN).filter(k => !S.own(st, k)), can = left.some(k => D.FURN[k].price <= st.money);
@@ -358,7 +361,7 @@ const DO = {
     draw(); toast(`${chips(t.d)}${t.st ? `<span class="chip ${t.st > 0 ? 'down' : ''}">ストレス ${t.st > 0 ? '+' : '−'}${Math.abs(t.st)}</span>` : ''}`); },
   skip(n) { S.advance(st, Date.now()); const r = S.advance(st, st.t + n * S.MONTH); st.t = Date.now(); after(r); },
   feeder() { if (!S.buyFeeder(st)) return; save(); Art.arrive('feeder'); draw(); feedView(); }, feedset() { feedView(); }, feed(n) { const t = Odd.feed(st, +n); if (!t) return; save(); hide(); draw(); toast(t); if (st.wait) next(); },
-  odd() { if (Odd.first(st)) oddView(); }, guess(i) { const r = Odd.answer(st, +i); if (!r) return; dreamt('giant'); save(); draw(); wokeView(r); }, hit() { hitView(); }, repair(i) { const r = Odd.repair(st, +i); if (!r) return; if (r.done) dreamt('glitch'); save(); draw(); r.done ? wokeView(r) : fixView(r.say, r.ok); }, wake() { const r = Odd.hit(st); if (!r) return; dreamt('pair'); save(); draw(); wokeView(r); },
+  odd() { if (Odd.first(st)) oddView(); }, guess(i) { const r = Odd.answer(st, +i); if (!r) return; dreamt('giant'); save(); draw(); wokeView(r); }, hit() { hitView(); }, real(i) { const r = Odd.pickReal(st, +i); if (!r) return; if (r.done) dreamt('many'); save(); draw(); r.done ? wokeView(r) : manyView(r.say, r.ok); }, repair(i) { const r = Odd.repair(st, +i); if (!r) return; if (r.done) dreamt('glitch'); save(); draw(); r.done ? wokeView(r) : fixView(r.say, r.ok); }, wake() { const r = Odd.hit(st); if (!r) return; dreamt('pair'); save(); draw(); wokeView(r); },
   life() { if (Life.first(st)) lifeView(); }, love(i) { const r = Life.start(st, +i); if (!r) return; save(); draw(); if (r.none) { hide(); if (st.wait) next(); return; } loveView(r); }, answer(i) { const r = S.lifeReply(st, +i); if (!r) return; r.say = Voices.life(r.id, r.love, +i, st.kind, r.t); save(); draw(); answerView(r); },
   goal() { goalView(); }, dream(k) { st.life.goal = k; save(); hide(); draw(); toast(`34歳の春の夢：<b>${Life.ENDS[k].name}</b>`); }, like(k) { st.life.like = k; save(); hide(); if (toGokon) DO.out('gokon'); else { draw(); toast('次の合コンから変わります'); } },
   sex(k) { if (iv) { iv.name = $('#name').value; iv.sex = k; draw(); $(`[data-do="sex:${k}"]`).focus(); return; } st.sex = k; save(); likeView(); }, meetset() { toGokon = false; sexView(); },

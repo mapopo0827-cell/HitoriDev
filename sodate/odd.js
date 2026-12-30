@@ -21,8 +21,14 @@ const BUGS = [
   { id: 'text', name: '文字が読めない', text: '「月給」が「譛育ｵｦ」のようになっている。UTF-8で書いた文を、Shift_JISのつもりで読んでいるらしい。', a: ['UTF-8として読み直す', '読めるようになるまで、見つめる', '文字を大きくする'], ok: 0, good: '文字が、読めるようになった。', bad: ['', '5分見つめた。少し読める気がしたが、気のせいだった。', '読めない文字が、大きくなった。すぐに戻した。'] },
   { id: 'room', name: '部屋が逆さま', text: '部屋の絵に「rotate(180deg)」という指定がついている。書いた人の名前は、自分だった。', a: ['スマホを逆さに持つ', 'もう一度「rotate(180deg)」を足して、理由は書かない', '「rotate(180deg)」を消す'], ok: 2, good: '部屋が、元の向きに戻った。', bad: ['部屋は直った。ほかの全部が逆さまになった。', '直ったように見えた。でも、来月の自分が困るのでやめた。', ''] },
 ];
-const DREAMS = { giant: '大きすぎるねこ', pair: 'ふたりの共同制作', glitch: '−1円の朝' };
-const TITLES = { feed: 'ごはん機の設定', giant: '部屋が、せまい', pair: '早川さんの、大事な話', glitch: '画面が、おかしい' };
+// 三浦さんが38人いる夢。n はそのとき残っている人数、ok が本物の番号
+const ROUNDS = [
+  { n: 38, text: '職場に行くと、全員が三浦さんだった。数えると38人いる。本物は、1人だけらしい。', ask: '「1時間、同じ所で止まっています」と相談した。本物の答えは？', a: ['「3日考えて、分からなければ寝て」', '「15分考えて分からなければ、聞いて」', '「私も、何も分からない」'], ok: 1, good: '「それだ」。26人の三浦さんが、うなずいて帰っていった。', bad: ['その三浦さんは、立ったまま寝てしまった。本物ではなさそうだ。', '', 'その三浦さんは、こちらより困っていた。本物ではなさそうだ。'] },
+  { n: 12, text: '残りは12人。全員が、こちらを見ている。', ask: '「本番を壊しました」と報告した。本物の答えは？', a: ['「まず、逃げよう」', '「大丈夫。前から壊れてた」', '「まず、何もしないで。順番に教えて」'], ok: 2, good: '9人の三浦さんが、定時で帰っていった。', bad: ['その三浦さんは、もう走りだしていた。本物ではなさそうだ。', 'その三浦さんは、目を合わせてくれない。本物ではなさそうだ。', ''] },
+  { n: 3, text: '残りは3人。3人とも「私が本物」と言っている。', ask: 'ポケットの中を見せてもらった。本物は？', a: ['飴が1つ', '唐揚げが1つ。袋には入っていない', '小さい三浦さんが1人'], ok: 0, bad: ['', '「唐揚げは好きだけど、ポケットには入れない」と、別の三浦さんが言った。', '小さい三浦さんも「私が本物」と言った。話がややこしくなった。'] },
+];
+const DREAMS = { giant: '大きすぎるねこ', pair: 'ふたりの共同制作', glitch: '−1円の朝', many: '三浦さんが38人' };
+const TITLES = { feed: 'ごはん機の設定', giant: '部屋が、せまい', pair: '早川さんの、大事な話', glitch: '画面が、おかしい', many: '三浦さんが、多い' };
 const fresh = () => ({ own: 0, feed: 0, size: 0, at: 0, pairAt: 0, evs: [], quiz: null, asked: [], had: [] });
 const first = st => (st.odd.own && !st.odd.feed ? 'feed' : st.odd.evs[0]);
 function buy(st, cut1) { if (st.odd.own || !st.life.cat || st.money < FEEDER.price) return false; st.money = cut1(st.money - FEEDER.price); st.odd.own = 1; st.log.push({ m: st.month, text: FEEDER.name + 'を買った' }); return true; }
@@ -33,11 +39,12 @@ function ask(st, rnd) { // まだ出ていない問題から1つ。答えの並�
 function month(st, rep, rnd) { // 1か月が終わった
   const O = st.odd; if (O.feed === 1) st.stress = Math.max(0, st.stress - 1);
   if (O.feed === 2 && O.size < GROW) { O.size = Math.min(GROW, st.month - O.at); if (O.size === GROW) { ask(st, rnd); O.evs.push('giant'); rep.odd.push('giant'); } }
-  if (!O.evs.length && !O.size && !O.pairAt && !O.had.includes('glitch') && st.month >= 14 && st.month % 36 && rnd(st) < 0.08) { O.fixed = []; O.evs.push('glitch'); rep.odd.push('glitch'); }
+  const l = ['glitch', 'many'].filter(k => !O.had.includes(k)); // いつか急に起きる夢。続けては起きない
+  if (l.length && !O.evs.length && !O.size && !O.pairAt && st.month >= 14 && st.month % 36 && st.month - (O.last || 0) >= 6 && rnd(st) < 0.1) { const k = l[Math.floor(rnd(st) * l.length)]; O.fixed = []; O.step = 0; O.evs.push(k); rep.odd.push(k); }
   if (O.pairAt && st.month >= O.pairAt) { O.pairAt = 0; O.evs.push('pair'); rep.odd.push('pair'); }
 }
 function quiz(st) { const z = st.odd.quiz, q = z && QUIZ.find(x => x.id === z.id); return q && { theme: q.theme, q: q.q, a: z.o.map(i => q.a[i]), right: q.a[0] }; }
-function wake(st, id) { const O = st.odd; O.evs = O.evs.filter(e => e !== id); if (!O.had.includes(id)) O.had.push(id); st.log.push({ m: st.month, text: '変な夢を見た' }); }
+function wake(st, id) { const O = st.odd; O.evs = O.evs.filter(e => e !== id); if (!O.had.includes(id)) O.had.push(id); O.last = st.month; st.log.push({ m: st.month, text: '変な夢を見た' }); }
 function answer(st, i) { // クイズに答えて、目が覚める
   if (first(st) !== 'giant') return null; const z = quiz(st); if (!z || !z.a[i]) return null; const ok = z.a[i] === z.right; st.odd.size = 0; st.odd.feed = 1; st.odd.quiz = null; wake(st, 'giant');
   st.stress = Math.max(0, Math.min(99, st.stress + (ok ? -8 : 5))); return { id: 'giant', ok, right: z.right, st: ok ? -8 : 5 };
@@ -50,6 +57,12 @@ function repair(st, i) { // 直し方を選ぶ。間違えても、もう一度�
   st.odd.fixed = [...(st.odd.fixed || []), b.id]; if (bugs(st).length) return { id: 'glitch', ok: true, say: b.good };
   wake(st, 'glitch'); st.odd.fixed = []; st.stress = Math.max(0, st.stress - 6); return { id: 'glitch', ok: true, done: true, st: -6 };
 }
-const api = { BUGS, bugs, broken, repair, FEEDER, FEEDS, GROW, QUIZ, DREAMS, TITLES, fresh, first, buy, feed, month, quiz, answer, hit };
+const round = st => ROUNDS[st.odd.step || 0];
+function pickReal(st, i) { // 本物を選ぶ。間違えても、もう一度選べる
+  if (first(st) !== 'many') return null; const r = round(st); if (!r || !r.a[i]) return null; if (i !== r.ok) return { id: 'many', ok: false, say: r.bad[i] };
+  st.odd.step = (st.odd.step || 0) + 1; if (round(st)) return { id: 'many', ok: true, say: r.good };
+  wake(st, 'many'); st.odd.step = 0; st.stress = Math.max(0, st.stress - 6); return { id: 'many', ok: true, done: true, st: -6 };
+}
+const api = { ROUNDS, round, pickReal, BUGS, bugs, broken, repair, FEEDER, FEEDS, GROW, QUIZ, DREAMS, TITLES, fresh, first, buy, feed, month, quiz, answer, hit };
 if (typeof module !== 'undefined') module.exports = api; else root.Odd = api;
 })(this);
