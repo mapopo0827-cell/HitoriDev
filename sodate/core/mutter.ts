@@ -311,8 +311,8 @@ const SAY: Record<TalkId, Five> = {
     '知らない子が使ってたの。声をかけそうになった',
   ],
 };
-const text = (t: Talk, kind: NatureId) => {
-  const i = KINDS.indexOf(kind);
+const text = (t: Talk, kind: NatureId | undefined) => {
+  const i = kind ? KINDS.indexOf(kind) : -1;
   return i >= 0 && SAY[t.id] ? SAY[t.id][i] : t.text;
 };
 export { SAY, KINDS, text };

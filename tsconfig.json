@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
-    "target": "es2023", "lib": ["es2023", "dom"], "types": [], "module": "esnext", "moduleResolution": "bundler",
+    "target": "es2023", "lib": ["es2023", "dom", "dom.iterable"], "jsx": "react-jsx", "types": [], "module": "esnext", "moduleResolution": "bundler",
     "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "skipLibCheck": true
   },
-  "include": ["sodate/core"]
+  "include": ["sodate/core", "sodate/screens", "sodate/art.d.ts"]
 }

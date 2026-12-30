@@ -4,11 +4,17 @@ import * as Life from './core/life.ts';
 import * as Sim from './core/sim.ts';
 import * as Odd from './core/odd.ts';
 import * as Chat from './core/chat.ts';
-import * as Self from './core/self.ts';
 import * as Granny from './core/granny.ts';
 import * as Mutter from './core/mutter.ts';
 import * as Voices from './core/voices.ts';
 import Art from './art.js';
+import { createElement } from 'react';
+import { mount, unmount } from './screens/mount.tsx';
+import { Deco } from './screens/Deco.tsx';
+import * as Looks from './screens/looks.ts';
+import { Shop } from './screens/Shop.tsx';
+import { Status } from './screens/Status.tsx';
+import { Zukan } from './screens/Zukan.tsx';
 {
 const D = Data, S = Sim, KEY = 'shinjin.v1', BOOK = 'shinjin.book.v1', TINT = 'shinjin.bg.v1', ROOM = 'shinjin.room.v1';
 const $ = s => document.querySelector(s), main = $('#main'), nav = $('#nav'), over = $('#over'), toastEl = $('#toast');
@@ -17,8 +23,7 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 保存できない環境でも遊べる */ } };
 const book = Object.assign({ said: {}, jobs: [], titles: [], talks: [], skills: [], meets: [], grads: [], ends: [], loves: [], dreams: [] }, load(BOOK));
 // 部屋の背景の色。育てる人が変わっても残る
-const TINTS = { みずいろ: '#a8dcec', ミント: '#a9dccb', クリーム: '#f3dfb2', さくら: '#f6c6c8', ふじ: '#cbbdea', きいろ: '#ffd977', グレー: '#c9ccd6', よぞら: '#2f3050' };
-let tint = load(TINT), part = 'wall'; if (!/^#[0-9a-f]{6}$/i.test(tint)) tint = TINTS.ミント;
+let tint = load(TINT), part = 'wall'; if (!/^#[0-9a-f]{6}$/i.test(tint)) tint = Looks.TINTS.ミント;
 const paintBg = () => document.documentElement.style.setProperty('--room', tint); paintBg();
 // ごほうび。称号は図鑑に残るので、一度もらえばずっと使える
 const won = k => book.titles.includes(D.REWARDS[k].title), giftOf = t => Object.keys(D.REWARDS).find(k => D.REWARDS[k].title === t), giftName = k => `${D.REWARDS[k].kind === 'room' ? '部屋' : '服'}「${D.REWARDS[k].name}」`;
@@ -34,7 +39,7 @@ let place = 'home', wasOut = 'home', office = false; const lateNow = () => { con
 const goNow = () => { const p = S.doing(st); return !lateNow() && p.go || ''; }, whereNow = () => goNow() ? 'out' : isOut() ? 'work' : 'home'; // おでかけ先
 const isOut = () => { const p = S.doing(st); return !lateNow() && !st.life.blue && (!!p.o || ['ask', 'review', 'project'].includes(p.a)); };
 const roomView = (at = 'home') => { const a = S.doing(st).a, out = wasOut = whereNow(), go = goNow(); if (at === 'out') return Art.room(st, 'away', { place: 'out', go }); if (st.life.blue && at === 'home' && a !== 'off') return Art.room(st, 'blue', { place: at, gone: out !== at }); return Art.room(st, at === 'home' && (a === 'project' || a === 'ask') ? 'code' : a, { place: at, gone: out !== at, late: lateNow() }); };
-let drag = null, st = load(KEY), tab = 'home', act = 'code', cat = 'dev', iv = null, rep = null, sure = false, toastT = 0;
+let drag = null, st = load(KEY), tab = 'home', act = 'code', cat = 'dev', iv = null, rep = null, visit = 0, toastT = 0; // visit: 画面を開き直すたびに増やし、開いた欄や確認の途中を元に戻す
 if (st && st.v !== 1) st = null;
 if (st) S.fix(st);
 function save() {
@@ -63,7 +68,7 @@ function interview() {
     () => `<p>${D.PASTS[iv.past].say}</p><p>「最後の質問です。書いたプログラムがエラーで動きません。まず、どうしますか」</p><div class="opts">${Object.entries(D.NATURES).map(([k, v]) => btn('nature:' + k, `<b>${v.ans}</b><small>${v.name}：${v.note}</small>`, 'opt')).join('')}</div><p class="sub">最初の性格が決まります。入社したあと、過ごし方で少しずつ変わります。</p>`,
     () => `<p>${D.NATURES[iv.nature].say}</p><p>面接官は顔を見合わせて、少し笑った。</p><p>「4月から、よろしくお願いします」</p><div class="foot">${btn('hired', '入社する', 'go')}</div>`,
   ][s]();
-  main.innerHTML = `<section class="iv"><div class="room">${Art.interview()}</div><div class="talk">${page}</div></section>`; Art.paint();
+  unmount(); main.innerHTML = `<section class="iv"><div class="room">${Art.interview()}</div><div class="talk">${page}</div></section>`; Art.paint();
 }
 
 // ---- 画面 ----
@@ -122,11 +127,6 @@ function goalView() { show(`<h2>34歳の春、どんな暮らしをしていた�
 let toGokon = false; // 聞いたあと、合コンを予定に入れるか
 function sexView() { show(`<h2>${esc(st.name)}の性別は？</h2><p>合コンで出会う人の職業が変わります。</p><div class="opts">${Object.entries(Life.SEXES).map(([k, n]) => btn('sex:' + k, `<b>${n}</b>${k === 'x' ? '<small>いろいろな職業の人に出会う</small>' : ''}`, 'opt', `aria-pressed="${st.sex === k}"`)).join('')}</div>${btn('later', 'やめる', 'link')}`); }
 function likeView() { show(`<h2>どんな人と出会いたい？</h2><p>合コンで会う人が決まります。</p><div class="opts">${Object.entries(Life.LIKES).map(([k, n]) => btn('like:' + k, `<b>${n}</b>`, 'opt', `aria-pressed="${st.life.like === k}"`)).join('')}</div>${btn('later', 'やめる', 'link')}`); }
-function lifeStatus() { // ステータスに出す、仕事以外の暮らし
-  const L = st.life, l = L.love, card = (pic, name, sub, v, note) => `<section class="card who">${pic}<div><b>${name}</b><small>${sub}</small>${v == null ? '' : bar(v)}<small>${note}</small></div></section>`;
-  const a = [l && card(lifeWho('love', 'happy'), Life.who(l).name + 'さん', `恋人・${Life.LOVERS[l.k].job}${L.lived ? '・一緒に暮らしている' : ''}`, l.near, `${Life.LOVERS[l.k].good}。${l.miss < 1 ? '最近会ったばかり' : `${Math.ceil(l.miss)}か月会っていない`}`), 'live1' in L.seen && card(lifeWho('nao', 'happy'), 'ナオさん', 'ライブで会った友人', L.fr, L.crew ? 'ときどき部屋に集まる' : 'ライブに行くと仲良くなる'), L.cat && card(Art.catPic(), 'ねこ', '川沿いで出会った', null, ['ストレスが毎月1減る', '少し、大きくなった？', '……大きくない？', '…………'][st.odd.size])].filter(Boolean);
-  return `<h2 class="sec">仕事以外の暮らし <small>おでかけ ${L.out}回</small></h2>${a.join('') || '<p class="sub pad0">「休憩」でおでかけを選ぶと、新しい出会いがあります。</p>'}`;
-}
 const BLUE = { serious: '連絡先を、まだ消せていません', funny: '今日は、おもしろいことが浮かばない', easy: 'なにもしたくないなあ…', rival: 'くやしい。……さみしい', sweet: 'ひとりだと、部屋が広いね' };
 // ---- 変な夢。起きるまで、夢だとは書かない ----
 const mojibake = t => { const s = new TextDecoder('shift_jis').decode(new TextEncoder().encode(t)).replace(/[\ufffd\u0000-\u001f\u007f-\u009f\ue000-\uf8ff]/g, ''); return s.slice(0, t.length); }; // UTF-8 を Shift_JIS のつもりで読む
@@ -165,62 +165,14 @@ function chatBar(here) { // 部屋のすぐ下。返事は吹き出しに出る
   if (!chat) return `<div class="chatbar">${btn('chat', `${esc(st.name)}に話しかける`, 'plain wide')}</div>`;
   return `<div class="chatbar on" role="group" aria-label="話しかける言葉">${chat.now.map(k => btn('say:' + k, `「${Chat.TOPICS[k]}」`, 'plain')).join('')}${btn('bye', '話を終える', 'link')}</div>`;
 }
-function selfView() { // 本人が書いた自己評価
-  const v = Self.sheet(st), row = (t, name, say) => `<div><dt>${t}</dt><dd><b>${name}</b><p>「${esc(say)}」</p></dd></div>`;
-  return `<h2 class="sec">自己評価 <small>${esc(st.name)}が書きました</small></h2><section class="card self"><dl>${row('最近の仕事', v.work.name, v.work.say)}${v.want ? row('興味があること', v.want.name, v.want.say) : ''}${row('得意なこと', v.good.name, v.good.say)}${row('苦手なこと', v.weak.name, v.weak.say)}${row('自己採点', `<span class="stars" role="img" aria-label="5点中${v.mark.n}点">${'★'.repeat(v.mark.n)}<i>${'★'.repeat(5 - v.mark.n)}</i></span>`, v.mark.say)}</dl>${v.want && !st.wait ? btn('learn:' + v.want.id, `${v.want.name}を学ばせる`, 'plain wide') : ''}</section>`;
-}
-function nature() { // いまの性格と、近づき方
-  const m = st.mind, max = Math.max(...Object.values(m), 1), ks = Object.keys(D.NATURES).sort((a, b) => m[b] - m[a]);
-  return `<h2 class="sec">性格</h2><section class="card nature"><p><b>${D.NATURES[st.kind].name}</b>${D.NATURES[st.kind].note}</p><details><summary><b>変わり方を見る</b></summary>${ks.map(k => `<div${k === st.kind ? ' class="on"' : ''}><b>${D.NATURES[k].name}</b>${bar(m[k] / max * 100)}<small>${D.NATURES[k].up}で近づく</small></div>`).join('')}<p class="sub">最近の過ごし方で、少しずつ変わります。能力の伸びには影響しません。</p></details></section>`;
-}
-function people() { // ステータスに出す、2人との仲
-  return `<h2 class="sec">職場の人</h2>${Object.entries(D.PEOPLE).map(([k, p]) => `<section class="card who">${face(st.odd.evs.includes('many') ? 'miura' : k)}<div><b>${st.odd.evs.includes('many') ? '三浦' : p.name}さん</b><small>${p.role}${S.near(st, k) ? '' : '・今は別の会社'}</small>${bar(st.bond[k])}<small>${S.bondOf(st, k)}。${S.near(st, k) ? p.up : '出来事の返事で、仲が深まる'}</small></div></section>`).join('')}`;
-}
 function purse() { // 部屋のすぐ下。貯金と、買えるものがあるか
   const left = Object.keys(D.FURN).filter(k => !S.own(st, k)), can = left.some(k => D.FURN[k].price <= st.money);
   return `<div class="purse"><span>貯金 <b>${yen(st.money)}</b></span>${btn('tab:shop', left.length ? '家具を買う' + (can ? '<em>買えます</em>' : '') : '部屋を見る', 'plain')}</div>`;
 }
-function shop() {
-  const n = st.furn.length, all = Object.keys(D.FURN);
-  return `<header class="top"><div><h1>家具</h1><p>貯金 <b class="cash">${yen(st.money)}</b>・毎月 +${yen(Math.round(st.salary * S.SAVE * 10) / 10)}</p></div>${btn('tab:home', '部屋へ戻る', 'plain')}</header>
-  <div class="room">${roomView()}</div>
-  <p class="sub pad0 lead">月給の1割が、毎月の貯金になります。買った家具はずっと使えます。（${n} / ${all.length}）</p>
-  <ul class="furn">${st.life.cat ? `<li class="${st.odd.own ? 'own' : ''}"><span class="pic">${Art.furn('feeder')}</span><span><b>${Odd.FEEDER.name}</b><small>${Odd.FEEDER.note}</small></span>${st.odd.own ? st.odd.evs.includes('giant') ? '<em>……</em>' : btn('feedset', '量を変える', 'plain') : st.money >= Odd.FEEDER.price ? btn('feeder', yen(Odd.FEEDER.price) + '<small>買う</small>', 'go', `aria-label="${Odd.FEEDER.name}を${yen(Odd.FEEDER.price)}で買う"`) : `<span class="far">${yen(Odd.FEEDER.price)}</span>`}</li>` : ''}${all.map(k => { const f = D.FURN[k], own = S.own(st, k), wait = Math.ceil((f.price - st.money) / (st.salary * S.SAVE)); return `<li class="${own ? 'own' : ''}"><span class="pic">${Art.furn(k)}</span><span><b>${f.name}</b><small>${f.note}</small></span>${own ? '<em>あります</em>' : f.price <= st.money ? btn('buy:' + k, yen(f.price) + '<small>買う</small>', 'go', `aria-label="${f.name}を${yen(f.price)}で買う"`) : `<span class="far">${yen(f.price)}<small>あと${wait}か月</small></span>`}</li>`; }).join('')}</ul>`;
-}
 // もようがえ。部屋は次の人にも残り、髪と服はその人のもの
-const HEX = /^#[0-9a-f]{6}$/i, WALL_C = { クリーム: '', しろ: '#f3f1ec', さくら: '#f3cdd0', ミント: '#c3e2d2', そら: '#bcdcec', ふじ: '#d3c7ea', からし: '#e6c36a', こん: '#3f4a70' }, RUG_C = { みどり: '#5aa9a2', あか: '#c9574c', あお: '#4a7fb5', きいろ: '#dda93a', むらさき: '#8a74b8', こげ茶: '#7d5a48', しろ: '#e4ddd0' };
-const HAIR_C = { くろ: '#2f2838', ちゃ: '#6b4030', くり: '#a8643a', きん: '#e3b04b', あか: '#b5433c', ピンク: '#e58aa5', あお: '#3f78b5', みどり: '#3f8a63', むらさき: '#7c5fae', ぎん: '#b9bcc9', こん: '#23384a' }, TOP_C = { だいだい: '#e2663f', あか: '#c43f45', きいろ: '#e8b73c', みどり: '#4f9a6b', みずいろ: '#6fb3d1', あお: '#3d5a8c', むらさき: '#8a74cf', ピンク: '#e58aa5', しろ: '#eee9dc', くろ: '#3b3a48' };
-const PATS = { plain: '無地', stripe: 'しましま', dot: '水玉', check: 'チェック', brick: 'レンガ', flower: '小花' }, STYLES = [[0, '短い'], [7, 'ボブ'], [1, '長い'], [3, '結ぶ'], [8, 'ふたつ結び'], [4, 'おだんご'], [2, 'ツンツン'], [6, 'もこもこ']], WEARS = [[-1, 'Tシャツ'], [0, 'パーカー'], [3, 'シャツ'], [2, 'しましま'], [5, 'カーデ'], [4, 'サロペット'], [6, 'ワンピース']];
-const PARTS = { wall: '壁紙', floor: '床', rug: '敷物', bg: '背景', face: '顔', hair: '髪', wear: '服' }, ofMe = k => k === 'face' || k === 'hair' || k === 'wear';
-const SKIN_C = { 色白: '#fde0ca', 明るめ: '#f7c9a2', 小麦: '#e6ab80', 日焼け: '#c98a60', 褐色: '#a36a49', こげ茶: '#7c4f39' }, RIM_C = { あお: '#4877a8', あか: '#c93f45', みどり: '#2f8a63', むらさき: '#7c56b3', きん: '#d9a441', くろ: '#3b3a48' };
-const EYE_N = ['ふつう', 'ぱっちり', 'にっこり', 'ほそめ', 'つり目', 'たれ目'], GLASS = { '': 'なし', round: '丸', square: '四角', sun: 'サングラス' };
-const myHair = () => { const [c, s] = Art.HAIRS[st.hair] || Art.HAIRS[0], l = st.look || {}; return { style: l.style ?? s, color: l.color || c }; };
-const meIn = (job, more) => ({ job: job || 'none', hair: st.hair, look: st.look, ...more }), inJob = (job, more) => meIn(job, { look: st.look && { ...st.look, wear: null }, ...more }); // inJob: 必ず職業の服
-const colorOf = { wall: () => room.wall, rug: () => room.rug, bg: () => tint, hair: () => myHair().color, wear: () => (st.look && st.look.top) || TOP_C.だいだい, skin: () => (st.look && st.look.skin) || SKIN_C.明るめ, rim: () => (st.look && st.look.rim) || RIM_C.あお };
+const meIn = (job, more) => Looks.meIn(st, job, more), inJob = (job, more) => Looks.inJob(st, job, more);
 function setColor(k, c) { // もようがえの色。壁の '' は元のまま、敷物の '' は敷かない
   if (k === 'bg') { tint = c; put(TINT, c); paintBg(); } else if (k === 'wall' || k === 'rug') setRoom({ [k]: c }); else { st.look = { ...st.look, [{ hair: 'color', wear: 'top' }[k] || k]: c }; save(); }
-}
-const stage = () => { const j = st.job || 'none', o = trial.wear ? { look: { ...st.look, ...myHair(), wear: trial.wear } } : {}; return Art.solo(meIn(j, o), 'いまの姿') + Art.solo(meIn(j, { ...o, back: true }), 'うしろ姿'); };
-function deco() {
-  const one = (d, on, pic, name) => btn(d, pic + '<span>' + name + '</span>', 'tile', `aria-pressed="${on}"`), grid = (cls, list) => `<div class="tiles ${cls}">${list.join('')}</div>`;
-  const colors = (list, key = part) => { const now = colorOf[key](), own = !!now && !Object.values(list).includes(now); return `<div class="tints">${Object.entries(list).map(([n, c]) => btn(`color:${key}:${c}`, `<i style="background:${c || '#f6e6c6'}"></i>${n}`, '', `aria-pressed="${now === c}"`)).join('')}${part === 'rug' ? btn('color:rug:', '<i class="no"></i>敷かない', '', `aria-pressed="${!now}"`) : ''}<label class="${own ? 'on' : ''}"><input type="color" data-free="${key}" value="${now || '#f6e6c6'}"><span>ほかの色</span></label></div>`; };
-  const h = myHair(), l = st.look || {}, worn = trial.wear || (l.wear ?? null), j = st.job || 'none', suit = typeof worn === 'string' ? worn : worn === null ? j : '', specs = l.glass ?? Art.glassOf(suit);
-  const withMe = o => Art.solo(meIn(j, { look: { ...l, wear: worn, ...o } }));
-  const soft = n => n.replace(/(の|宇宙|フロント|バック|テック|UI\/UX)(?=.)/, '$1<wbr>'); // 折り返してよい所
-  const gifts = kind => Object.keys(D.REWARDS).filter(k => D.REWARDS[k].kind === kind), pat = trial.room || room.pat, scene = !(pat in Art.WALLS);
-  const gift = (k, d, on, pic) => { const ok = won(k), t = D.TITLES[D.REWARDS[k].title]; return btn(d + k, `${pic}<span>${soft(D.REWARDS[k].name)}</span>${ok ? '' : `<small>称号「${t.name}」で手に入る</small>`}`, 'tile' + (ok ? '' : ' lock'), `aria-pressed="${on}"`); };
-  const uniform = k => { const ok = book.jobs.includes(k); return btn('wear:' + k, Art.solo(inJob(k)) + `<span>${ok ? soft(D.JOBS[k].name.replace('エンジニア', '')) : '？？？'}</span>`, 'tile' + (ok ? '' : ' un'), `aria-pressed="${worn === k}" ${ok ? '' : 'aria-label="まだ見つけていない進化先の服"'}`); };
-  const panel = {
-    wall: () => '<h2 class="sec">柄</h2>' + grid('', Object.entries(PATS).map(([k, n]) => one('pat:' + k, pat === k, Art.paper(k, room.wall), n))) + (scene ? '' : '<h2 class="sec">色</h2>' + colors(WALL_C)) + `<h2 class="sec">特別な部屋 <small>${gifts('room').filter(won).length} / ${gifts('room').length}</small></h2>` + grid('', gifts('room').map(k => gift(k, 'pat:', pat === k, Art.scene(k)))),
-    floor: () => '<h2 class="sec">床</h2>' + grid('', Object.entries(Art.FLOORS).map(([k, f]) => one('floor:' + k, room.floor === k, `<i style="background:linear-gradient(90deg,${f.floor[0]} 50%,${f.floor[1]} 50%)"></i>`, f.name))),
-    rug: () => '<h2 class="sec">敷物の色</h2>' + colors(RUG_C), bg: () => '<h2 class="sec">部屋のまわりの色</h2>' + colors(TINTS),
-    face: () => (suit === 'ai' ? '<p class="sub pad0 lead">いまはAIエンジニアのゴーグルで、目もとが隠れています。「服」でほかの服を選ぶと見えます。</p>' : '') + '<h2 class="sec">目の形</h2>' + grid('face', EYE_N.map((n, i) => one('eye:' + i, (l.eye || 0) === i, withMe({ eye: i, glass: '' }), n))) + '<h2 class="sec">眼鏡</h2>' + grid('four face', Object.entries(GLASS).map(([k, n]) => one('glass:' + k, specs === k, withMe({ glass: k }), n))) + (specs ? '<h2 class="sec">眼鏡の縁の色</h2>' + colors(RIM_C, 'rim') : '') + '<h2 class="sec">肌の色</h2>' + colors(SKIN_C, 'skin'),
-    hair: () => '<h2 class="sec">髪型</h2>' + grid('four', STYLES.map(([k, n]) => one('style:' + k, h.style === k, Art.solo(meIn(j, { look: { ...l, style: k, color: h.color } })), n))) + (Art.HATS.includes(worn ?? j) ? '<p class="sub pad0 lead">いまは帽子をかぶっています。「服」でほかの服を選ぶと、髪型がよく見えます。</p>' : '') + '<h2 class="sec">髪の色</h2>' + colors(HAIR_C),
-    wear: () => '<h2 class="sec">服</h2>' + grid('four', [one('wear:', worn === null, Art.solo(inJob(j)), st.job ? '職業の服' : '新人の服'), ...WEARS.map(([k, n]) => one('wear:' + k, worn === k, Art.solo(meIn(j, { look: { ...l, ...h, wear: k, top: colorOf.wear() } })), n))]) + (worn === null ? `<p class="sub pad0 lead">${st.job ? '' : '25歳で進化すると、その職業の服に変わります。'}ほかの服を選ぶと、色も変えられます。</p>` : typeof worn === 'string' ? '' : '<h2 class="sec">服の色</h2>' + colors(TOP_C)) + `<h2 class="sec">称号の服 <small>${gifts('wear').filter(won).length} / ${gifts('wear').length}</small></h2>` + grid('', gifts('wear').map(k => gift(k, 'wear:', worn === k, Art.solo(meIn(j, { look: { ...l, ...h, wear: k } }))))) + `<h2 class="sec">進化先の服 <small>${book.jobs.length} / ${Object.keys(D.JOBS).length}</small></h2><p class="sub pad0">進化先を見つけると、その服をいつでも着られます。</p>` + grid('four', BASE.map(uniform)) + '<h2 class="sec">2段階目の服</h2>' + grid('four', NEXT.map(uniform)),
-  };
-  return `<header class="top"><h1>もようがえ</h1>${btn('tab:home', '部屋へ戻る', 'plain')}</header>
-  ${ofMe(part) ? `<div class="room dress">${stage()}</div>` : `<div class="room">${roomView()}</div>`}
-  ${(k => k ? `<p class="trial">${giftName(k)}は見本です。この画面を出ると元に戻ります。称号「${D.TITLES[D.REWARDS[k].title].name}」（${D.TITLES[D.REWARDS[k].title].note}）で手に入ります。</p>` : '')(ofMe(part) ? trial.wear : trial.room)}<div class="parts">${Object.entries(PARTS).map(([k, n]) => btn('part:' + k, n, '', `aria-pressed="${part === k}"`)).join('')}</div>${panel[part]()}`;
 }
 let gran = [], granT = 0; // 番台のおばあさんから聞いたこと
 function home() {
@@ -261,39 +213,22 @@ function restView(stop, full) { // 休憩は、家で休むか、出かけるか
   const row = (d, icon, name, note, no, st_) => btn(d, `${icon}<span><b>${name}</b><small>${no || note}</small><small>${st_}</small></span>`, 'act', stop || no ? 'disabled' : ''), s = x => `ストレス −${Math.abs(Math.round(x))}`;
   return `<h2 class="sec">どう過ごす？ <small>貯金 ${yen(st.money)}</small></h2><p class="sub pad0">${full ? '予定がいっぱいです。外すと入れられます。' : '押すと、予定に入ります。お金は、その月が終わるときに貯金から出ます。'}</p><div class="acts rest">${row('add:', Art.icon('rest'), '家で休む', st.life.love ? '恋人が部屋に来る' : 'いちばん休まる', '', s(S.strain(st, 'rest')))}${Object.entries(Life.PLACES).filter(([k]) => k === 'date' ? st.life.love : k === 'gokon' ? !st.life.love : true).map(([k, p]) => row('out:' + k, Art.icon('go'), p.name, p.note, S.canOut(st, k), `${p.pay ? yen(p.pay) : '無料'}・${s(p.stress)}`)).join('')}</div>${st.life.like && !st.life.love ? `<div class="pad">${btn('meetset', '合コンで出会う人を変える', 'link')}</div>` : ''}`;
 }
+// 能力のグラフ。結果の画面で使う。ステータスのものは screens/Status.tsx の Radar
 function radar(now, old) {
   const ks = Object.keys(D.CATS), max = Math.max(...Object.values(now)) > 50 ? 100 : 50, R = 92, pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / ks.length; return [(Math.cos(a) * v).toFixed(1), (Math.sin(a) * v).toFixed(1)]; };
   return `<svg class="radar" viewBox="-160 -128 320 250" role="img" aria-label="${ks.map(k => D.CATS[k][0] + Math.round(now[k])).join('、')}"><image href="${Art.radar(ks.map(k => now[k]), old && ks.map(k => old[k]), max)}" x="-160" y="-128" width="320" height="250"/>${ks.map((k, i) => { const [x, y] = pt(i, R + 20); return `<text x="${x}" y="${y}" text-anchor="${Math.abs(x) < 12 ? 'middle' : x > 0 ? 'start' : 'end'}" dx="${Math.abs(x) < 12 ? 0 : x > 0 ? -8 : 8}" dy="5" font-size="15" fill="#352a48">${D.CATS[k][0]}</text>`; }).join('')}</svg>`;
 }
-function status() {
-  const c = S.cats(st), got = Object.keys(st.xp).filter(s => S.mastered(st, s));
-  return `<header class="top"><div><h1>ステータス</h1><p>${esc(st.name)}・${D.MAJORS[st.major].name}・${jobName()}</p></div><p class="age">${when(st.month)}</p></header>
-  <section class="card">${radar(c, st.snaps[0].cats)}<p class="sub mid">点線は入社したとき</p></section>
-  <section class="card">${Object.entries(D.CATS).map(([k, [name, ks]]) => `<details><summary><i style="background:${Art.CATC[k]}"></i><b>${name}</b>${bar(c[k])}<span>${Math.round(c[k])}</span></summary>${ks.map(x => `<p class="stat"><span>${D.STATS[x]}</span>${bar(st.stats[x])}<span>${Math.round(st.stats[x])}</span></p>`).join('')}</details>`).join('')}</section>
-  ${selfView()}${nature()}${lifeStatus()}${people()}
-  <h2 class="sec">習得したスキル <small>${got.length}個</small></h2><p class="tags">${got.length ? got.map(s => `<span style="border-color:${Art.CATC[D.SKILLS[s].cat]}">${D.SKILLS[s].name}</span>`).join('') : '同じ題材を3か月ほど続けると、習得できます。'}</p>
-  <h2 class="sec">成長履歴 <small>月給${yen(st.salary)}・依頼の成功 ${st.jobs.ok}回</small></h2><ol class="log">${st.log.slice().reverse().map(l => `<li><time>${when(l.m)}</time>${l.text}</li>`).join('')}</ol>
-  <div class="pad">${sure ? `<p class="warn">${esc(st.name)}の記録が消えます。図鑑は残ります。</p>${btn('wipe', '消して最初から始める', 'danger')}${btn('keep', 'やめる', 'plain wide')}` : btn('ask', '最初からやり直す', 'plain wide')}</div>`;
-}
-function zukan() {
-  const sec = (name, list, k) => `<h2 class="sec">${name} <small>${book[k].length} / ${Object.keys(list).length}</small></h2>`;
-  return `<header class="top"><h1>図鑑</h1><p class="age">次の人にも引き継ぐ</p></header>
-  ${[['進化先', BASE], ['2段階目の進化先', NEXT]].map(([h, ks]) => `<h2 class="sec">${h} <small>${ks.filter(k => book.jobs.includes(k)).length} / ${ks.length}</small></h2><div class="jobs">${ks.map(k => { const j = D.JOBS[k], ok = book.jobs.includes(k); return `<div class="${ok ? '' : 'un'}">${Art.solo(st ? inJob(k) : { job: k, hair: 0 }, ok ? j.name : 'まだ見つけていない進化先')}<b>${ok ? j.name : '？？？'}</b>${ok ? `<small>${j.note}</small>` : j.from && book.jobs.includes(j.from) ? `<small>${D.JOBS[j.from].name}から、${catNames(k)}を多く学ぶ</small>` : ''}</div>`; }).join('')}</div>`).join('')}
-  ${[['28歳の称号', false], ['34歳の称号', true]].map(([h, late]) => { const l = Object.entries(D.TITLES).filter(([, t]) => !!t.late === late); return `<h2 class="sec">${h} <small>${l.filter(([k]) => book.titles.includes(k)).length} / ${l.length}</small></h2><ul class="list">${l.map(([k, t]) => book.titles.includes(k) ? `<li><b>${t.name}</b><small>${t.note}${giftOf(k) ? '。ごほうびは' + giftName(giftOf(k)) : ''}</small></li>` : '<li class="un">？？？</li>').join('')}</ul>`; }).join('')}
-  <h2 class="sec">34歳の春 <small>${book.ends.length} / ${Object.keys(Life.ENDS).length}</small></h2><ul class="list">${Object.entries(Life.ENDS).map(([k, e]) => book.ends.includes(k) ? `<li><b>${e.name}</b><small>${e.how}</small></li>` : '<li class="un">？？？</li>').join('')}</ul>
-  <h2 class="sec">付き合った人 <small>${book.loves.length} / ${Object.keys(Life.LOVERS).length * 2}</small></h2><ul class="list">${Object.keys(Life.LOVERS).flatMap(k => ['w', 'm'].map(s => book.loves.includes(k + s) ? `<li>${Life.LOVERS[k][s].name}さん（${Life.LOVERS[k].job}）</li>` : '<li class="un">？？？</li>')).join('')}</ul>
-  <h2 class="sec">職場の人との出来事 <small>${book.meets.length} / ${D.MEETS.length}</small></h2>${Object.entries(D.PEOPLE).map(([k, p]) => `<section class="card who">${face(k)}<div><b>${p.name}さん</b><small>${p.role}。${p.note}</small></div></section><ul class="list">${D.MEETS.filter(m => m.who === k).map(m => book.meets.includes(m.id) ? `<li>${m.title}</li>` : '<li class="un">？？？</li>').join('')}</ul>`).join('')}
-  ${book.dreams.length ? `<h2 class="sec">変な夢 <small>${book.dreams.length} / ${Object.keys(Odd.DREAMS).length}</small></h2><ul class="list">${Object.entries(Odd.DREAMS).map(([k, n]) => book.dreams.includes(k) ? `<li>${n}</li>` : '<li class="un">？？？</li>').join('')}</ul>` : ''}
-  ${sec('独り言', D.TALKS, 'talks')}<ul class="list">${D.TALKS.map(t => book.talks.includes(t.id) ? `<li>「${esc(Mutter.text(t, book.said[t.id]))}」</li>` : `<li class="un">？？？${t.rare ? '（めずらしい）' : ''}</li>`).join('')}</ul>
-  ${sec('スキル', D.SKILLS, 'skills')}<p class="tags">${Object.entries(D.SKILLS).map(([k, s]) => book.skills.includes(k) ? `<span style="border-color:${Art.CATC[s.cat]}">${s.name}</span>` : '<span class="un">？？？</span>').join('')}</p>
-  ${book.grads.length ? `<h2 class="sec">育てた人 <small>${book.grads.length}人</small></h2><ul class="list">${book.grads.slice().reverse().map(g => `<li><b>${esc(g.name)}</b><small>${g.end ? Life.ENDS[g.end].name + '・' : ''}${g.title2 ? '34歳・' + D.TITLES[g.title2].name + '・' : '28歳・'}${D.TITLES[g.title].name}・${D.JOBS[g.job].name}${g.salary ? '・月給' + yen(g.salary) : ''}</small></li>`).join('')}</ul>` : ''}`;
-}
+// React に移した画面。props は毎回渡し直す
+const REACT = { zukan: () => createElement(Zukan, { book, me: (k, label) => Art.solo(st ? inJob(k) : { job: k, hair: 0 }, label), face }), status: () => createElement(Status, { key: visit, st, face, onLearn: DO.learn, onWipe: DO.wipe }),
+  shop: () => createElement(Shop, { st, roomHtml: roomView(), onBack: () => DO.tab('home'), onBuy: DO.buy, onFeeder: DO.feeder, onFeed: DO.feedset }),
+  deco: () => createElement(Deco, { st, book, part, room, tint, trial, roomHtml: Looks.ofMe(part) ? '' : roomView(), won, on: { back: () => DO.tab('home'), part: DO.part, pat: DO.pat, floor: DO.floor, eye: DO.eye, glass: DO.glass, style: DO.style, wear: DO.wear, mix: setColor, color(k, c) { setColor(k, c); draw(); } } }) };
 const TABS = { home: 'ホーム', grow: '育成', status: 'ステータス', zukan: '図鑑' };
 function draw(top) {
+  if (top) visit++;
   if (tab !== 'deco') endTrial();
   if (iv) return interview(); nav.hidden = false;
   const a = document.activeElement, key = a && a.dataset && main.contains(a) ? a.dataset.do : null, open = top ? [] : [...main.querySelectorAll('details')].map(d => d.open);
-  main.innerHTML = { home, grow, status, zukan, shop, deco }[tab](); Art.paint();
+  if (REACT[tab]) mount(main, REACT[tab]()); else { unmount(); main.innerHTML = { home, grow }[tab](); } Art.paint();
   main.querySelectorAll('details').forEach((d, i) => d.open = !!open[i]);
   nav.innerHTML = Object.entries(TABS).map(([k, n]) => btn('tab:' + k, Art.icon(k) + n, '', tab === k || ((tab === 'shop' || tab === 'deco') && k === 'home') ? 'aria-current="page"' : '')).join('');
   if (tab === 'home' && Odd.broken(st, 'text')) garble();
@@ -359,11 +294,11 @@ const DO = {
   hired() { st = S.fresh({ name: iv.name, sex: iv.sex, hair: iv.hair, major: iv.major, past: iv.past, nature: iv.nature }, Date.now(), Math.random() * 2 ** 31); iv = null; tab = 'home'; act = 'code'; place = isOut() ? 'work' : 'home'; save(); draw(true); },
   chat() { chat = { asked: [], now: Chat.picks(st), say: Chat.hello(st) }; if (st.changed) { delete st.changed; save(); } draw(); main.querySelector('.chatbar button').focus({ preventScroll: true }); }, bye() { chat = null; draw(); main.querySelector('.chatbar button').focus({ preventScroll: true }); },
   say(k) { chat.say = Chat.answer(st, k, { doing: Art.now(), h: new Date().getHours() }, chat.say); chat.asked.push(k); chat.now = Chat.picks(st, chat.asked); draw(); main.querySelector('.chatbar button').focus({ preventScroll: true }); const eased = S.chat(st, k); save(); if (eased) { toast('<span class="chip">話せてほっとした　ストレス −3</span>'); } },
-  tab(k) { chat = null; const t = tab === 'deco' && k !== 'deco' && endTrial(); tab = k; sure = false; draw(true); if (t) toast('見本を元に戻しました'); }, act(k) { act = k; draw(); }, cat(k) { cat = k; draw(); },
+  tab(k) { chat = null; const t = tab === 'deco' && k !== 'deco' && endTrial(); tab = k; draw(true); if (t) toast('見本を元に戻しました'); }, act(k) { act = k; draw(); }, cat(k) { cat = k; draw(); },
   add(s) { if (S.add(st, act, s, office)) { save(); draw(); toast(`${planName({ a: act, s: act === 'rest' ? '' : s })}${office && S.canGo(act) ? 'を、出社して進める' : 'を'}予定に入れた`); } }, cut(i) { S.cut(st, +i); save(); draw(); },
   learn(s) { tab = 'grow'; cat = D.SKILLS[s].cat; if (act === 'rest') act = 'code'; draw(true); const e = $(`[data-do="add:${s}"]`); if (e) { e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } },
   buy(k) { if (!S.buy(st, k)) return; save(); Art.arrive(k); draw(); scrollTo({ top: 0, behavior: 'smooth' }); toast(`<b>${D.FURN[k].name}</b>が部屋に届いた<br>${D.FURN[k].note}`); },
-  part(k) { part = k; draw(); }, color(v) { const [k, c] = v.split(':'); setColor(k, c); draw(); }, eye(i) { st.look = { ...st.look, eye: +i }; save(); draw(); }, glass(k) { st.look = { ...st.look, glass: k }; save(); draw(); }, pat(k) { if (D.REWARDS[k] && !won(k)) { tryOut(k); draw(); seeTop(); return; } setRoom({ pat: k }); draw(); if (D.REWARDS[k]) seeTop(); }, floor(k) { setRoom({ floor: k }); draw(); },
+  part(k) { part = k; draw(); }, eye(i) { st.look = { ...st.look, eye: +i }; save(); draw(); }, glass(k) { st.look = { ...st.look, glass: k }; save(); draw(); }, pat(k) { if (D.REWARDS[k] && !won(k)) { tryOut(k); draw(); seeTop(); return; } setRoom({ pat: k }); draw(); if (D.REWARDS[k]) seeTop(); }, floor(k) { setRoom({ floor: k }); draw(); },
   style(k) { st.look = { ...st.look, style: +k }; save(); draw(); }, wear(k) {
     if (D.JOBS[k] && !book.jobs.includes(k)) { toast('まだ見つけていない進化先の服です'); return; } if (D.REWARDS[k] && !won(k)) { tryOut(k); draw(); seeTop(); return; }
     trial.wear = null; st.look = { ...st.look, wear: k === '' ? null : D.JOBS[k] || D.REWARDS[k] ? k : +k }; save(); draw(); if (D.JOBS[k] || D.REWARDS[k]) seeTop();
@@ -381,14 +316,12 @@ const DO = {
   out(k) { if (k === 'gokon' && (!st.sex || !st.life.like)) { toGokon = true; return st.sex ? likeView() : sexView(); } if (S.add(st, 'rest', '', 0, k)) { save(); draw(); toast(`${Life.PLACES[k].name}を予定に入れた`); } },
   meet() { if (st.meet) meetView(); }, later() { hide(); draw(); }, reply(i) { const r = S.reply(st, +i); if (!r) return; r.aside = Voices.aside(st, r.m); save(); draw(); replyView(r); },
   next, turn(k) { S.turn(st, k, Date.now()); const moved = Art.OFFICES[k], out = isOut(); save(); hide(); tab = 'home'; if (moved) place = out ? 'work' : 'home'; draw(true); toast(st.log[st.log.length - 1].text + (moved ? out ? '<br>今日から、新しい職場です' : '<br>「職場」も新しくなりました' : '')); if (!st.life.goal) goalView(); },
-  ask() { sure = true; draw(); }, keep() { sure = false; draw(); }, wipe() { sure = false; st = null; try { localStorage.removeItem(KEY); } catch { /* なし */ } start(); },
+  wipe() { st = null; try { localStorage.removeItem(KEY); } catch { /* なし */ } start(); },
   goOn() { if (st.kept) { const i = book.grads.map(g => g.name).lastIndexOf(st.name); if (i >= 0) book.grads.splice(i, 1); st.kept = false; } S.go(st); save(); next(); }, quit() { endView(true); }, stayHere() { endView(); }, retire() { grad(); DO.again(); },
   again() { hide(); DO.wipe(); }, toBook() { hide(); tab = 'zukan'; draw(true); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const [k, ...v] = b.dataset.do.split(':'); DO[k](v.join(':')); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'name') DO.named(); });
-main.addEventListener('input', e => { const k = e.target.dataset.free; if (!k) return; setColor(k, e.target.value); if (ofMe(part)) $('.dress').innerHTML = stage(); e.target.closest('.tints').querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', 'false')); e.target.parentNode.className = 'on'; });
-main.addEventListener('change', e => { if (e.target.dataset.free) draw(); }); // 色を選び終えたら、見本の絵も同じ色にする
 // 予定の入れ替え。マウスは行のどこでも、指は右端のつまみをつかむ
 function reorder(i, to) { if (!S.move(st, i, to)) return false; save(); draw(); return true; }
 main.addEventListener('pointerdown', e => {

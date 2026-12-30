@@ -111,7 +111,10 @@ export interface Reward {
   name: string;
 }
 export interface Look {
-  wear?: number | string;
+  wear?: number | string | null; // 数字は服の形、文字は職業かごほうび、null は職業の服
+  skin?: string;
+  eye?: number;
+  rim?: string;
   top?: string;
   color?: string;
   style?: number;
@@ -310,6 +313,7 @@ export interface Offer {
 export interface Who {
   name: string;
   hair: number;
+  look?: Look;
   major: MajorId;
   past: PastId;
   nature?: NatureId;
@@ -321,6 +325,7 @@ export interface State {
   seed: number;
   name: string;
   hair: number;
+  look?: Look;
   major: MajorId;
   past: PastId;
   sex?: SexId | 'x';
@@ -403,4 +408,17 @@ export interface Helpers {
   raise: (st: State, k: StatId, x: number, rep?: Report) => void;
   cut1: (x: number) => number;
   near: (st: State, k: PersonId) => boolean;
+}
+export interface Book {
+  // 図鑑。育てる人が変わっても残る
+  said: Partial<Record<TalkId, NatureId>>;
+  jobs: JobId[];
+  titles: TitleId[];
+  talks: TalkId[];
+  skills: SkillId[];
+  meets: MeetId[];
+  ends: EndId[];
+  loves: string[];
+  dreams: DreamId[];
+  grads: { name: string; title: TitleId; title2?: TitleId | null; job: JobId; salary?: number; end?: EndId | null }[];
 }

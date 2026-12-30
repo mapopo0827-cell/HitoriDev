@@ -23,7 +23,8 @@
 新人エンジニアを34歳まで育てる（28歳で終えることもできる）。行動と題材の選び方で、進化先8つ、31歳の2段階目16、28歳と34歳の称号8つずつに分かれる。31歳の分かれ道は、28歳からの3年で多く学んだ分野で決まる。1か月 = 実時間2時間。 職場には先輩の三浦さんと同期の早川さんがいて、仲の良さと前の返事で19の出来事が起きる（data.js の MEETS）。 進化した主人公は、休憩中と仕事の合間に職業ごとの動きをする（art.js の HABIT、24種）。 ホームでは三択で主人公に話しかけられる（話題と返事は chat.js）。 性格は5つ。面接の答えで始まり、過ごし方で変わる（data.js の NATURES、sim.js の sway、口調は chat.js の VOICE と POLITE）。 独り言の性格ごとの言い方は mutter.js。 三浦さん・早川さんへの返事の性格ごとの言い方と、2人からの一言は voices.js。 ステータスの自己評価（仕事の気分、興味、得意、苦手、採点）は self.js。
 
 - 遊ぶ: `npm run dev` → http://127.0.0.1:5190/sodate/
-- 計算と中身は TypeScript（`sodate/core/`）: `data.ts` 題材・独り言・進化先・称号（増やすときはここ）、`sim.ts` 計算、`types.ts` 型と、記録（`State`）の形。画面は JavaScript のまま: `art.js` 絵、`ui.js` 画面
+- 計算と中身は TypeScript（`sodate/core/`）: `data.ts` 題材・独り言・進化先・称号（増やすときはここ）、`sim.ts` 計算、`types.ts` 型と、記録（`State`）の形。画面は JavaScript: `art.js` 絵、`ui.js` 画面
+- React の画面は `sodate/screens/`。今は図鑑（`Zukan.tsx`）、ステータス（`Status.tsx`）、家具の店（`Shop.tsx`）、もようがえ（`Deco.tsx`、色や髪型の一覧は `looks.ts`）。ボタンは `data-do` ではなく、`onClick` で受け取った関数を呼ぶ（渡すのは `ui.js` の `REACT`）。残りは `ui.js` が文字列で描く。移したら `ui.js` の `REACT` に足す。切り替えは `mount.tsx`（文字列で描く前に必ず `unmount()`）
 - はじめに `npm install`（Node.js 24）。`npm run types` 型の検査、`npm test` きまりのテスト、`npm run build` 検査とテストのあと `dist` にサイト全体を作る
 - 公開: main に上げると `.github/workflows/pages.yml` が `dist` を作って GitHub Pages に出す。Pages の設定は「GitHub Actions」にしておく
 - `node sodate/check.js` きまりのテストと、育て方ごとの進化先・称号の試算。`want` `free` `title` `major` `job` を付けると一部だけ走る
