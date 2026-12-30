@@ -3,7 +3,7 @@ import type * as Life from '../../core/life.ts';
 import type * as Odd from '../../core/odd.ts';
 import type * as S from '../../core/sim.ts';
 import type { JobId, Report } from '../../core/types.ts';
-import type { Figure } from '../../art.js';
+import type { Figure } from '../../art.ts';
 
 type Got<F extends (...a: never[]) => unknown> = NonNullable<ReturnType<F>>;
 export type JobResult = Got<typeof S.take>;

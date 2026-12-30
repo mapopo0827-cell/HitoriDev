@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import * as D from '../core/data.ts';
 import { entries } from '../core/util.ts';
 import type { Deltas, SkillId } from '../core/types.ts';
-import Art, { type IconId } from '../art.js';
+import Art, { type IconId } from '../art.ts';
 import { plus } from './format.ts';
 
 /** 見出しと、右に添える数 */
@@ -21,7 +21,7 @@ export function Sec({ title, note }: { title: string; note?: ReactNode }) {
   );
 }
 
-/** art.js の絵。<img> の文字列で返ってくるので、中身を取り出して使う */
+/** art.ts の絵。<img> の文字列で返ってくるので、中身を取り出して使う */
 export function Px({ html }: { html: string }) {
   const [, src] = /src="([^"]*)"/.exec(html) ?? [];
   const [, alt] = /alt="([^"]*)"/.exec(html) ?? [];
@@ -30,7 +30,7 @@ export function Px({ html }: { html: string }) {
   return <img className={look ?? 'px'} src={src} alt={alt ?? ''} style={width ? { width } : undefined} draggable={false} />;
 }
 
-/** 部屋の canvas。大きさも中身も art.js が決めて、描き続ける */
+/** 部屋の canvas。大きさも中身も art.ts が決めて、描き続ける */
 export function Scene({ html }: { html: string }) {
   const [, scene] = /data-scene="([^"]*)"/.exec(html) ?? [];
   const [, label] = /aria-label="([^"]*)"/.exec(html) ?? [];

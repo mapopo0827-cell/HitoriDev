@@ -1,6 +1,6 @@
 // もようがえで選べる色と形の一覧と、いまの主人公の姿
 import type { JobId, Look, State } from '../core/types.ts';
-import Art, { type Figure } from '../art.js';
+import Art, { type Figure } from '../art.ts';
 
 type Colors = Record<string, string>; // 名前 → 色
 /** 部屋のまわりの色 */

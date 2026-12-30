@@ -7,7 +7,7 @@ import * as S from '../core/sim.ts';
 import * as Self from '../core/self.ts';
 import { entries, keys } from '../core/util.ts';
 import type { CatId, PersonId, SkillId, State } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import { jobName, when, yen } from './format.ts';
 import { Bar, Btn, Sec, Tag, Who } from './parts.tsx';
 import { Radar } from './Radar.tsx';

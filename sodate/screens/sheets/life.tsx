@@ -3,7 +3,7 @@ import * as Life from '../../core/life.ts';
 import * as Voices from '../../core/voices.ts';
 import { entries } from '../../core/util.ts';
 import type { State } from '../../core/types.ts';
-import Art from '../../art.js';
+import Art from '../../art.ts';
 import * as act from '../../game/actions.tsx';
 import { lifeName, loverName, yen } from '../format.ts';
 import { Btn, Chip, Gains, Px, Stress } from '../parts.tsx';

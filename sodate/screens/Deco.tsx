@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useReducer, useRef, useState, typ
 import * as D from '../core/data.ts';
 import { entries, keys } from '../core/util.ts';
 import type { Book, JobId, Look, State } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import * as L from './looks.ts';
 import type { ColorKey, Part, RoomLook, Trial } from './looks.ts';
 import { Btn, Px, Room, Sec } from './parts.tsx';

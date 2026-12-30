@@ -4,7 +4,7 @@ import * as S from '../../core/sim.ts';
 import * as Voices from '../../core/voices.ts';
 import { keys } from '../../core/util.ts';
 import type { State } from '../../core/types.ts';
-import Art from '../../art.js';
+import Art from '../../art.ts';
 import * as act from '../../game/actions.tsx';
 import { jobName, meetOf, yen } from '../format.ts';
 import { meIn } from '../looks.ts';

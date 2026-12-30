@@ -6,7 +6,7 @@ import * as Odd from '../../core/odd.ts';
 import * as S from '../../core/sim.ts';
 import { entries, keys } from '../../core/util.ts';
 import type { Report as Rep, State } from '../../core/types.ts';
-import Art from '../../art.js';
+import Art from '../../art.ts';
 import * as act from '../../game/actions.tsx';
 import { book } from '../../game/store.ts';
 import { ageOf, calls, jobName, lifeTitle, meetOf, planName, wentText, when, yen } from '../format.ts';

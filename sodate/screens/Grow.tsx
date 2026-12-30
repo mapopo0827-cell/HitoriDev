@@ -5,7 +5,7 @@ import * as Life from '../core/life.ts';
 import * as S from '../core/sim.ts';
 import { entries, keys } from '../core/util.ts';
 import type { CatId, Plan, SkillId, State } from '../core/types.ts';
-import Art, { type IconId } from '../art.js';
+import Art, { type IconId } from '../art.ts';
 import * as act from '../game/actions.tsx';
 import { book, draw, g } from '../game/store.ts';
 import { planName, stressWord, yen } from './format.ts';

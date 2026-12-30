@@ -4,7 +4,7 @@ import * as D from '../core/data.ts';
 import * as Life from '../core/life.ts';
 import { entries } from '../core/util.ts';
 import type { MajorId, NatureId, PastId, Who } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import { hire, say } from '../game/actions.tsx';
 import { Btn, Px, Scene } from './parts.tsx';
 

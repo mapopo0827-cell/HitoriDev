@@ -6,7 +6,7 @@ import * as Mutter from '../core/mutter.ts';
 import * as Odd from '../core/odd.ts';
 import { entries, keys } from '../core/util.ts';
 import type { Book, JobId, PersonId, TitleId } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import { yen } from './format.ts';
 import { Px, Sec, Unknown } from './parts.tsx';
 

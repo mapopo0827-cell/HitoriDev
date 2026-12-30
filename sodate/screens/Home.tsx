@@ -8,7 +8,7 @@ import * as Odd from '../core/odd.ts';
 import * as S from '../core/sim.ts';
 import { keys } from '../core/util.ts';
 import type { DreamId, EndId, NatureId, State } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import * as act from '../game/actions.tsx';
 import { book, clock, g, goNow, granny, lateNow, type Spot } from '../game/store.ts';
 import { calls, jobName, lifeName, lifeTitle, meetOf, planName, stressWord, when, yen } from './format.ts';

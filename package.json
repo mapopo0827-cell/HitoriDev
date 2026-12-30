@@ -3,12 +3,13 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "types": "tsc --noEmit",
-    "test": "node sodate/check.js rules",
-    "trial": "node sodate/check.js",
+    "types": "tsc --noEmit && tsc --noEmit -p tsconfig.check.json",
+    "test": "node sodate/check.mts rules",
+    "trial": "node sodate/check.mts",
     "build": "npm run types && npm test && vite build && node tools/site.mjs"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

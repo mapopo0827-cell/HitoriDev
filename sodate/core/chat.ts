@@ -16,7 +16,7 @@ const TOPICS = {
   first: '入社した日のこと、覚えてる？',
 };
 export type TopicId = keyof typeof TOPICS;
-// c.doing は部屋での動き（art.js の now）、c.h は時刻
+// c.doing は部屋での動き（art.ts の now）、c.h は時刻
 type Lines = Record<string, string[]>;
 interface Etc {
   far: string;

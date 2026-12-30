@@ -1,7 +1,7 @@
 // 重ねて出す画面で、くり返し使う部品
 import type { ReactNode } from 'react';
 import type { State } from '../../core/types.ts';
-import Art, { type StillId } from '../../art.js';
+import Art, { type StillId } from '../../art.ts';
 import * as act from '../../game/actions.tsx';
 import { Btn, Px } from '../parts.tsx';
 import type { Note } from './types.ts';

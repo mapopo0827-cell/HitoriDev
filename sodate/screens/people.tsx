@@ -1,7 +1,7 @@
 // 職場の人や、暮らしで出会った人の絵
 import * as D from '../core/data.ts';
 import type { Love, PersonId } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import { Px } from './parts.tsx';
 
 export const faceOf = (who: PersonId, face?: string) => Art.solo({ ...D.PEOPLE[who].look, ...(face && { face }) }, D.PEOPLE[who].name);

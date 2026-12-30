@@ -2,7 +2,7 @@
 import * as D from '../core/data.ts';
 import { keys } from '../core/util.ts';
 import type { CatId } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 
 const CAT_IDS = keys(D.CATS);
 

@@ -5,7 +5,7 @@ import * as S from '../core/sim.ts';
 import { keys } from '../core/util.ts';
 import type { ActId, Book, CatId, PlaceId, State } from '../core/types.ts';
 import type { TopicId } from '../core/chat.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import { TINTS, type Part, type RoomLook, type Trial } from '../screens/looks.ts';
 import type { Sheet } from '../screens/sheets/types.ts';
 import { cell } from './cell.ts';

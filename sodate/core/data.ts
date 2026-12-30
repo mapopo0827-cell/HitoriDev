@@ -494,7 +494,7 @@ const REWARDS_ = {
   work: { kind: 'wear', title: 'field', name: '現場の作業着' },
   safari: { kind: 'wear', title: 'explorer', name: '探検隊の服' },
 } as const;
-// 職場の人。look は art.js の solo に渡す見た目
+// 職場の人。look は art.ts の solo に渡す見た目
 const PEOPLE_ = {
   miura: {
     name: '三浦',

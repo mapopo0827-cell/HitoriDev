@@ -2,7 +2,7 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import * as S from './core/sim.ts';
-import Art from './art.js';
+import Art from './art.ts';
 import { after, next, tick } from './game/actions.tsx';
 import { draw, g, loadGame } from './game/store.ts';
 import { App } from './screens/App.tsx';

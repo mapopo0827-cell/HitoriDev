@@ -5,7 +5,7 @@ import * as Odd from '../core/odd.ts';
 import * as S from '../core/sim.ts';
 import { entries } from '../core/util.ts';
 import type { FurnId, State } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import { yen } from './format.ts';
 import { Btn, Px, Room } from './parts.tsx';
 

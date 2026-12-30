@@ -10,7 +10,7 @@ import * as Voices from '../core/voices.ts';
 import type { TopicId } from '../core/chat.ts';
 import type { ActId, CatId, DreamId, EndId, FurnId, JobId, Look, PlaceId, Report, SexId, SkillId, TurnId, Who } from '../core/types.ts';
 import { Fragment, type ReactNode } from 'react';
-import Art from '../art.js';
+import Art from '../art.ts';
 import { calls, lifeTitle, meetOf, planName, wentText, when } from '../screens/format.ts';
 import { inJob, type ColorKey, type Part } from '../screens/looks.ts';
 import { Chip, Gains, Stress } from '../screens/parts.tsx';

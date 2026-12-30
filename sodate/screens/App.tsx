@@ -2,7 +2,7 @@
 import { memo, type ReactNode } from 'react';
 import * as Odd from '../core/odd.ts';
 import type { State } from '../core/types.ts';
-import Art from '../art.js';
+import Art from '../art.ts';
 import * as act from '../game/actions.tsx';
 import { book, g, getTint, me, room, sheet, toast, trial, version, won, type Tab } from '../game/store.ts';
 import { Deco } from './Deco.tsx';
