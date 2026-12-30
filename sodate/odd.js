@@ -1,0 +1,55 @@
+// 変な夢。ゲームの不具合かと思ったら夢だった、という小ネタ。計算は sim.js から呼ぶ
+// 起きるまでは、画面のどこにも「夢」とは書かない
+(function (root) {
+const FEEDER = { name: 'ねこの自動ごはん機', price: 4, note: '決まった時間に、ごはんが出る' };
+const FEEDS = [['毎日、適量をあげる', 'ごはん機は、毎朝7時に静かに動く。ねこは6時55分から待っている。'], ['とりあえず、たくさんあげる', 'お皿に、ごはんの山ができた。ねこは、こちらを二度見した。']];
+const GROW = 3; // たくさんあげてから、部屋がねこで埋まるまでの月数
+// 大きすぎるもののクイズ。a の先頭が正解。画面に出すときに並べかえる
+const QUIZ = [
+  { id: 'animal', theme: '大きすぎる動物', q: '地球でいちばん大きい動物は？', a: ['シロナガスクジラ', 'アフリカゾウ', 'ジンベエザメ'] },
+  { id: 'planet', theme: '大きすぎる星', q: '太陽系でいちばん大きい惑星は？', a: ['木星', '土星', '地球'] },
+  { id: 'sun', theme: '大きすぎる太陽', q: '太陽の直径は、地球のおよそ何倍？', a: ['109倍', '11倍', '1090倍'] },
+  { id: 'file', theme: '大きすぎるファイル', q: '送ったデータが大きすぎるとき、サーバーが返す番号は？', a: ['413', '404', '301'] },
+  { id: 'int', theme: '大きすぎる数', q: 'JavaScriptのNumberで、安全に扱える最大の整数は？', a: ['2の53乗 − 1', '2の31乗 − 1', '2の64乗 − 1'] },
+  { id: 'tower', theme: '大きすぎる塔', q: '東京スカイツリーの高さは？', a: ['634m', '333m', '828m'] },
+  { id: 'egg', theme: '大きすぎる卵', q: '今いる鳥で、いちばん大きい卵を産むのは？', a: ['ダチョウ', 'コウテイペンギン', 'ハクチョウ'] },
+  { id: 'lake', theme: '大きすぎる湖', q: '日本でいちばん広い湖は？', a: ['琵琶湖', '霞ヶ浦', 'サロマ湖'] },
+];
+// 画面が壊れる夢。ok が正しい直し方の番号。壊れるのは見た目だけで、記録には触らない
+const BUGS = [
+  { id: 'pay', name: '月給が「−1円」', text: '名簿から月給を探すプログラムは、見つからないと「−1」を返す。それを、そのまま画面に出している。', a: ['1円を足して、0円にする', '「−1」が返ったら、金額として出さない', '−1円ぶん、働くのをやめる'], ok: 1, good: '月給が、元の金額に戻った。', bad: ['0円になった。よけいに悲しい。すぐに戻した。', '', '働くのをやめても、−1円のままだった。'] },
+  { id: 'text', name: '文字が読めない', text: '「月給」が「譛育ｵｦ」のようになっている。UTF-8で書いた文を、Shift_JISのつもりで読んでいるらしい。', a: ['UTF-8として読み直す', '読めるようになるまで、見つめる', '文字を大きくする'], ok: 0, good: '文字が、読めるようになった。', bad: ['', '5分見つめた。少し読める気がしたが、気のせいだった。', '読めない文字が、大きくなった。すぐに戻した。'] },
+  { id: 'room', name: '部屋が逆さま', text: '部屋の絵に「rotate(180deg)」という指定がついている。書いた人の名前は、自分だった。', a: ['スマホを逆さに持つ', 'もう一度「rotate(180deg)」を足して、理由は書かない', '「rotate(180deg)」を消す'], ok: 2, good: '部屋が、元の向きに戻った。', bad: ['部屋は直った。ほかの全部が逆さまになった。', '直ったように見えた。でも、来月の自分が困るのでやめた。', ''] },
+];
+const DREAMS = { giant: '大きすぎるねこ', pair: 'ふたりの共同制作', glitch: '−1円の朝' };
+const TITLES = { feed: 'ごはん機の設定', giant: '部屋が、せまい', pair: '早川さんの、大事な話', glitch: '画面が、おかしい' };
+const fresh = () => ({ own: 0, feed: 0, size: 0, at: 0, pairAt: 0, evs: [], quiz: null, asked: [], had: [] });
+const first = st => (st.odd.own && !st.odd.feed ? 'feed' : st.odd.evs[0]);
+function buy(st, cut1) { if (st.odd.own || !st.life.cat || st.money < FEEDER.price) return false; st.money = cut1(st.money - FEEDER.price); st.odd.own = 1; st.log.push({ m: st.month, text: FEEDER.name + 'を買った' }); return true; }
+function feed(st, n) { const O = st.odd; if (!O.own || O.evs.includes('giant') || !FEEDS[n - 1]) return ''; if (O.feed !== n) O.at = st.month; O.feed = n; if (n === 1) O.size = 0; return FEEDS[n - 1][1]; }
+function ask(st, rnd) { // まだ出ていない問題から1つ。答えの並びも決めておく
+  const O = st.odd; let l = QUIZ.filter(q => !O.asked.includes(q.id)); if (!l.length) { O.asked = []; l = QUIZ; } const q = l[Math.floor(rnd(st) * l.length)], o = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(rnd(st) * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } O.asked.push(q.id); O.quiz = { id: q.id, o };
+}
+function month(st, rep, rnd) { // 1か月が終わった
+  const O = st.odd; if (O.feed === 1) st.stress = Math.max(0, st.stress - 1);
+  if (O.feed === 2 && O.size < GROW) { O.size = Math.min(GROW, st.month - O.at); if (O.size === GROW) { ask(st, rnd); O.evs.push('giant'); rep.odd.push('giant'); } }
+  if (!O.evs.length && !O.size && !O.pairAt && !O.had.includes('glitch') && st.month >= 14 && st.month % 36 && rnd(st) < 0.08) { O.fixed = []; O.evs.push('glitch'); rep.odd.push('glitch'); }
+  if (O.pairAt && st.month >= O.pairAt) { O.pairAt = 0; O.evs.push('pair'); rep.odd.push('pair'); }
+}
+function quiz(st) { const z = st.odd.quiz, q = z && QUIZ.find(x => x.id === z.id); return q && { theme: q.theme, q: q.q, a: z.o.map(i => q.a[i]), right: q.a[0] }; }
+function wake(st, id) { const O = st.odd; O.evs = O.evs.filter(e => e !== id); if (!O.had.includes(id)) O.had.push(id); st.log.push({ m: st.month, text: '変な夢を見た' }); }
+function answer(st, i) { // クイズに答えて、目が覚める
+  if (first(st) !== 'giant') return null; const z = quiz(st); if (!z || !z.a[i]) return null; const ok = z.a[i] === z.right; st.odd.size = 0; st.odd.feed = 1; st.odd.quiz = null; wake(st, 'giant');
+  st.stress = Math.max(0, Math.min(99, st.stress + (ok ? -8 : 5))); return { id: 'giant', ok, right: z.right, st: ok ? -8 : 5 };
+}
+function hit(st) { if (first(st) !== 'pair') return null; wake(st, 'pair'); st.stress = Math.max(0, st.stress - 5); return { id: 'pair', st: -5 }; }
+const bugs = st => BUGS.filter(b => !(st.odd.fixed || []).includes(b.id)); // まだ直していない所
+const broken = (st, id) => st.odd.evs.includes('glitch') && bugs(st).some(b => b.id === id);
+function repair(st, i) { // 直し方を選ぶ。間違えても、もう一度選べる
+  if (first(st) !== 'glitch') return null; const b = bugs(st)[0]; if (!b || !b.a[i]) return null; if (i !== b.ok) return { id: 'glitch', ok: false, say: b.bad[i] };
+  st.odd.fixed = [...(st.odd.fixed || []), b.id]; if (bugs(st).length) return { id: 'glitch', ok: true, say: b.good };
+  wake(st, 'glitch'); st.odd.fixed = []; st.stress = Math.max(0, st.stress - 6); return { id: 'glitch', ok: true, done: true, st: -6 };
+}
+const api = { BUGS, bugs, broken, repair, FEEDER, FEEDS, GROW, QUIZ, DREAMS, TITLES, fresh, first, buy, feed, month, quiz, answer, hit };
+if (typeof module !== 'undefined') module.exports = api; else root.Odd = api;
+})(this);
