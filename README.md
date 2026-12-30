@@ -23,8 +23,13 @@
 新人エンジニアを34歳まで育てる（28歳で終えることもできる）。行動と題材の選び方で、進化先8つ、31歳の2段階目16、28歳と34歳の称号8つずつに分かれる。31歳の分かれ道は、28歳からの3年で多く学んだ分野で決まる。1か月 = 実時間2時間。 職場には先輩の三浦さんと同期の早川さんがいて、仲の良さと前の返事で19の出来事が起きる（data.js の MEETS）。 進化した主人公は、休憩中と仕事の合間に職業ごとの動きをする（art.js の HABIT、24種）。 ホームでは三択で主人公に話しかけられる（話題と返事は chat.js）。 性格は5つ。面接の答えで始まり、過ごし方で変わる（data.js の NATURES、sim.js の sway、口調は chat.js の VOICE と POLITE）。 独り言の性格ごとの言い方は mutter.js。 三浦さん・早川さんへの返事の性格ごとの言い方と、2人からの一言は voices.js。 ステータスの自己評価（仕事の気分、興味、得意、苦手、採点）は self.js。
 
 - 遊ぶ: `npm run dev` → http://127.0.0.1:5190/sodate/
-- 計算と中身は TypeScript（`sodate/core/`）: `data.ts` 題材・独り言・進化先・称号（増やすときはここ）、`sim.ts` 計算、`types.ts` 型と、記録（`State`）の形。画面は JavaScript: `art.js` 絵、`ui.js` 画面
-- React の画面は `sodate/screens/`。今は図鑑（`Zukan.tsx`）、ステータス（`Status.tsx`）、家具の店（`Shop.tsx`）、もようがえ（`Deco.tsx`、色や髪型の一覧は `looks.ts`）。ボタンは `data-do` ではなく、`onClick` で受け取った関数を呼ぶ（渡すのは `ui.js` の `REACT`）。残りは `ui.js` が文字列で描く。移したら `ui.js` の `REACT` に足す。切り替えは `mount.tsx`（文字列で描く前に必ず `unmount()`）
+- 計算と中身は TypeScript（`sodate/core/`）: `data.ts` 題材・独り言・進化先・称号（増やすときはここ）、`sim.ts` 計算、`types.ts` 型と、記録（`State`）の形。JavaScript のままなのは、絵（`art.js`、`pix.js`）とテスト（`check.js`）だけ
+- 画面はすべて React（TypeScript）。入口は `main.tsx`
+  - `game/`: `store.ts` 今の状態と保存、`actions.tsx` 押したときの操作（計算 → 保存 → `draw()` → お知らせや重なる画面の順）、`cell.ts` 変わったら描き直すための小さな入れ物
+  - `screens/`: `App.tsx` 全体、`Home.tsx` ホーム、`Grow.tsx` 育成、`Status.tsx` ステータス、`Zukan.tsx` 図鑑、`Shop.tsx` 家具の店、`Deco.tsx` もようがえ、`Interview.tsx` 面接、`parts.tsx` 共通の部品
+  - `screens/sheets/`: 会話・進化・結果・夢など、重なって出る画面。増やすときは、`types.ts` に種類を足し、`App.tsx` の `sheetOf` で部品につなぐ
+  - 記録（`st`）は直接書き換えるので、`memo` で描き直しを省かない。変えたら必ず `draw()` を呼ぶ
+  - 文字化けの夢で化ける文字は `garble.tsx` の `<T>` で囲む
 - はじめに `npm install`（Node.js 24）。`npm run types` 型の検査、`npm test` きまりのテスト、`npm run build` 検査とテストのあと `dist` にサイト全体を作る
 - 公開: main に上げると `.github/workflows/pages.yml` が `dist` を作って GitHub Pages に出す。Pages の設定は「GitHub Actions」にしておく
 - `node sodate/check.js` きまりのテストと、育て方ごとの進化先・称号の試算。`want` `free` `title` `major` `job` を付けると一部だけ走る
@@ -38,7 +43,7 @@
 - 顔: `st.look` の `skin`・`eye`・`glass`・`rim`。目の形は `pix.js` の `EYES`。`glass` が無ければ職業どおり（バックエンドとQAは丸眼鏡）。
 - 動き: 休憩中にすることは `art.js` の `RESTS`（`need` は必要な家具）、姿勢の絵は `pix.js` の `MOVES`。見た目だけで、計算には影響しない。
 - 育成: まだ選べない題材は「？？？」と解放条件だけを出す（図鑑にある題材は名前を出す）。解放されると、お知らせに名前が出る。
-- 家と職場: 出社の決まりは `ui.js` の `isOut`、職場の絵は `art.js` の `workItems` と `WORK`。開いたときは必ず家から。練習と読書は予定ごとに出社（`o: 1`）を選べ、強さは `sim.ts` の `OFFICE`。試算は `node sodate/check.js out`。
+- 家と職場: 出社の決まりは `game/store.ts` の `isOut`、職場の絵は `art.js` の `workItems` と `WORK`。開いたときは必ず家から。練習と読書は予定ごとに出社（`o: 1`）を選べ、強さは `sim.ts` の `OFFICE`。試算は `node sodate/check.js out`。
 - 転職先の職場: `art.js` の `OFFICES`（壁・床・置き物・同僚）。`st.path` でいちばん最近に移った先のものになる。机と通り道は共通。見た目だけで、計算には影響しない。
 - 番台のおばあさん（早川さんとの会社）: セリフは `granny.ts`、いるかどうかは `art.js` の `granny()`。
 - 仕事以外の暮らし: `life.ts`（行き先・恋人・出来事・34歳の春の4つの結末）。記録は `st.life`、予定は `{ a: 'rest', go }`。費用や回数、別れるまでの月数もここ。行き先と結末の絵は `art.js` の `OUT`・`outItems`・`still`。試算は `node sodate/check.js life`。

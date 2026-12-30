@@ -3,5 +3,5 @@
     "target": "es2023", "lib": ["es2023", "dom", "dom.iterable"], "jsx": "react-jsx", "types": [], "module": "esnext", "moduleResolution": "bundler",
     "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "skipLibCheck": true
   },
-  "include": ["sodate/core", "sodate/screens", "sodate/art.d.ts"]
+  "include": ["sodate/core", "sodate/game", "sodate/screens", "sodate/main.tsx", "sodate/art.d.ts"]
 }

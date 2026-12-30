@@ -8,8 +8,9 @@ import * as Self from '../core/self.ts';
 import { entries, keys } from '../core/util.ts';
 import type { CatId, PersonId, SkillId, State } from '../core/types.ts';
 import Art from '../art.js';
-import { when, yen } from './format.ts';
-import { Bar, Btn, Sec, Who } from './parts.tsx';
+import { jobName, when, yen } from './format.ts';
+import { Bar, Btn, Sec, Tag, Who } from './parts.tsx';
+import { Radar } from './Radar.tsx';
 
 interface Props {
   st: State;
@@ -28,7 +29,7 @@ export function Status({ st, face, onLearn, onWipe }: Props) {
       <header className="top">
         <div>
           <h1>ステータス</h1>
-          <p>{`${st.name}・${D.MAJORS[st.major].name}・${st.job ? D.JOBS[st.job].name : '新人エンジニア'}`}</p>
+          <p>{`${st.name}・${D.MAJORS[st.major].name}・${jobName(st)}`}</p>
         </div>
         <p className="age">{when(st.month)}</p>
       </header>
@@ -45,52 +46,6 @@ export function Status({ st, face, onLearn, onWipe }: Props) {
       <Log st={st} />
       <Restart name={st.name} onWipe={onWipe} />
     </>
-  );
-}
-
-const CAT_IDS = keys(D.CATS);
-
-function Radar({ now, old }: { now: Record<CatId, number>; old: Record<CatId, number> }) {
-  const max = Math.max(...Object.values(now)) > 50 ? 100 : 50;
-  const R = 112; // 文字を置く円の半径
-  return (
-    <svg
-      className="radar"
-      viewBox="-160 -128 320 250"
-      role="img"
-      aria-label={CAT_IDS.map((k) => D.CATS[k][0] + Math.round(now[k])).join('、')}
-    >
-      <image
-        href={Art.radar(
-          CAT_IDS.map((k) => now[k]),
-          CAT_IDS.map((k) => old[k]),
-          max,
-        )}
-        x="-160"
-        y="-128"
-        width="320"
-        height="250"
-      />
-      {CAT_IDS.map((k, i) => {
-        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / CAT_IDS.length;
-        const x = Math.cos(angle) * R;
-        const side = Math.abs(x) < 12 ? 'middle' : x > 0 ? 'start' : 'end';
-        return (
-          <text
-            key={k}
-            x={x.toFixed(1)}
-            y={(Math.sin(angle) * R).toFixed(1)}
-            textAnchor={side}
-            dx={{ middle: 0, start: -8, end: 8 }[side]}
-            dy="5"
-            fontSize="15"
-            fill="#352a48"
-          >
-            {D.CATS[k][0]}
-          </text>
-        );
-      })}
-    </svg>
   );
 }
 
@@ -253,15 +208,7 @@ function Skills({ st }: { st: State }) {
   return (
     <>
       <Sec title="習得したスキル" note={`${got.length}個`} />
-      <p className="tags">
-        {got.length
-          ? got.map((s) => (
-              <span key={s} style={{ borderColor: Art.CATC[D.SKILLS[s].cat] }}>
-                {D.SKILLS[s].name}
-              </span>
-            ))
-          : '同じ題材を3か月ほど続けると、習得できます。'}
-      </p>
+      <p className="tags">{got.length ? got.map((s) => <Tag key={s} id={s} />) : '同じ題材を3か月ほど続けると、習得できます。'}</p>
     </>
   );
 }

@@ -380,6 +380,10 @@ export interface State {
   chatM?: number;
   praiseM?: number;
   asides?: string[];
+  /** 28歳の称号が初めてで、ごほうびがある */
+  gift?: boolean;
+  /** 卒業の記録を図鑑に残した */
+  kept?: boolean;
 }
 export interface Report {
   // 時間を進めたあとの、不在レポートの中身
