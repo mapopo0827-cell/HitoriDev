@@ -194,3 +194,4 @@ function gear(R, p, h, b, back, pose, S, f) {
   }
   if (pose === 'read') { R(8, b + 2, 11, 6, '#c9493f'); R(9, b + 1, 4, 6, '#fffaf0'); R(14, b + 1, 4, 6, '#fffaf0'); R(10, b + 3, 2, 1, '#a99'); R(15, b + 3, 2, 1, '#a99'); R(7, b + 4, 2, 2, S); R(18, b + 4, 2, 2, S); if (f) { R(f === 1 ? 14 : 12, b, 2, 6, '#fff'); R(f === 1 ? 14 : 12, b, 1, 6, '#d9d0c4'); } }
 }
+export { iso, poly, flat, onY, onX, box, mix, dark, light, rng, layer, outlined, HATS, move, person, piece, JOB };

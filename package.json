@@ -1,0 +1,16 @@
+{
+  "name": "hitori-dev",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "types": "tsc --noEmit",
+    "test": "node sodate/check.js rules",
+    "trial": "node sodate/check.js",
+    "build": "npm run types && npm test && vite build && node tools/site.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

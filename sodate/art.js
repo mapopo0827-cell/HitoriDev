@@ -1,5 +1,8 @@
 // 絵。部屋は斜め上から見たドット絵。人物と多角形は pix.js、ここは部屋・家具・場面。
-(function (root) {
+import * as Data from './core/data.ts';
+import * as Life from './core/life.ts';
+import * as Sim from './core/sim.ts';
+import { iso, poly, flat, onY, onX, box, mix, dark, light, rng, layer, outlined, HATS, move, person, piece, JOB } from './pix.js';
 const CATC = { dev: '#2c8078', data: '#3f8fb0', infra: '#5a6b8c', quality: '#5aa876', ai: '#8a74cf', design: '#e8705f', human: '#e9b23c' };
 const HAIRS = [['#2f2838', 0], ['#6b4030', 1], ['#23384a', 3]]; // 面接で選ぶ見た目
 // look: もようがえで選んだ髪と服。{ style, color, wear, top }。wear が無ければ職業の服、文字なら JOB にあるごほうびの服
@@ -447,5 +450,4 @@ const G = {
 };
 const icon = k => `<svg class="ic" viewBox="0 0 10 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${G[k].split('|').map((r, y) => [...r].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
 const pal = (who, l, face) => { const p = who === 'nao' ? Life.NAO : Life.LOVERS[l.k][l.s]; return solo({ hair: p.hair, face, look: p.look }, p.name); }, catPic = () => img('cat', () => { const [c, g] = layer(26, 20); cat(g, 12, 17, 'sit', 1); return crop(c); }, 'ねこ');
-root.Art = { still, pal, catPic, OUT, granny, wave: () => { greet = performance.now() / 1000 + 1.3; }, OFFICES, officeId, now: () => me.walk ? 'walk' : doing(), habit: (job, t) => { const [c, g] = layer(110, 70); g.translate(46, 62); const o = x => human(job, 0, x, 'あおい'); habit(g, job, o('ok'), o('happy'), 0, 0, t, t * 4 | 0); return c; }, HABIT, glassOf, SCENES, HATS, scene, WALLS, FLOORS, HAIRS, setRoom, paper, room, solo, interview, furn, icon, radar, paint, RESTS, tryRest: k => { me.rest = k; me.until = 1e9; me.pos = [...RESTS[k].at]; me.walk = null; }, arrive: k => { drop = { k, t: performance.now() / 1000 }; }, CATC };
-})(window);
+export default { still, pal, catPic, OUT, granny, wave: () => { greet = performance.now() / 1000 + 1.3; }, OFFICES, officeId, now: () => me.walk ? 'walk' : doing(), habit: (job, t) => { const [c, g] = layer(110, 70); g.translate(46, 62); const o = x => human(job, 0, x, 'あおい'); habit(g, job, o('ok'), o('happy'), 0, 0, t, t * 4 | 0); return c; }, HABIT, glassOf, SCENES, HATS, scene, WALLS, FLOORS, HAIRS, setRoom, paper, room, solo, interview, furn, icon, radar, paint, RESTS, tryRest: k => { me.rest = k; me.until = 1e9; me.pos = [...RESTS[k].at]; me.walk = null; }, arrive: k => { drop = { k, t: performance.now() / 1000 }; }, CATC };

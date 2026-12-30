@@ -1,4 +1,14 @@
-// 画面。計算は sim.js、絵は art.js、中身は data.js。
+// 画面。計算は core/sim.ts、絵は art.js、中身は core/data.ts。
+import * as Data from './core/data.ts';
+import * as Life from './core/life.ts';
+import * as Sim from './core/sim.ts';
+import * as Odd from './core/odd.ts';
+import * as Chat from './core/chat.ts';
+import * as Self from './core/self.ts';
+import * as Granny from './core/granny.ts';
+import * as Mutter from './core/mutter.ts';
+import * as Voices from './core/voices.ts';
+import Art from './art.js';
 {
 const D = Data, S = Sim, KEY = 'shinjin.v1', BOOK = 'shinjin.book.v1', TINT = 'shinjin.bg.v1', ROOM = 'shinjin.room.v1';
 const $ = s => document.querySelector(s), main = $('#main'), nav = $('#nav'), over = $('#over'), toastEl = $('#toast');
