@@ -78,7 +78,7 @@ const SKILLS_ = {
   svg: { name: 'SVG', cat: 'design', s: { color: 1.1, ui: 0.8 }, by: 'css' },
   figma: { name: '画面設計', cat: 'design', s: { ux: 1.2, ui: 0.8 }, by: 'html' },
   palette: { name: '配色', cat: 'design', s: { color: 1.4, ui: 0.4 }, by: 'css' },
-  type: { name: '文字組み', cat: 'design', s: { ui: 1.2, focus: 0.5 }, by: 'html' },
+  type: { name: 'タイポグラフィ', cat: 'design', s: { ui: 1.2, focus: 0.5 }, by: 'html' },
   motion: { name: 'アニメーション', cat: 'design', s: { ui: 0.8, color: 0.5, impl: 0.5 }, by: 'svg' },
   research: { name: 'ユーザー調査', cat: 'design', s: { ux: 1.2, comm: 0.6 }, by: 'figma' },
   a11y: { name: 'アクセシビリティ', cat: 'design', s: { ux: 1, quality: 0.6 }, by: 'figma' },
