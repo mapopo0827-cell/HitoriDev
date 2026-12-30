@@ -64,6 +64,16 @@ const EVENTS = {
   walk3: { who: 'cat', go: 'walk', n: 8, again: 6, title: '雨の日のねこ', text: ['急に雨が降ってきた。', 'あの茶色いねこが、あなたの傘の下に入ってきて、動かない。'], pick: [
     { t: '「うちに来る？」', cat: 1, st: -10, out: '家でふいてあげると、ひざの上で眠った。今日から、この部屋にはねこがいる。' }, { t: '雨がやむまで、一緒にいる', no: 1, st: -5, out: '30分で雨はやんだ。ねこは一度だけ鳴いて、草むらへ帰っていった。' }] },
 };
+// 早川さんの結婚式。wed1 は招待状、wed2 はスピーチを引き受けた人の当日、wed3 は引き受けなかった人の当日
+const WED = { from: 76, after: 3, gift: 3 };
+Object.assign(EVENTS, {
+  wed1: { who: 'haya', title: '結婚式の招待状', text: ['早川さんから、結婚式の招待状が届いた。式は3か月後だ。', '結婚する相手は、近所のパン屋で働く、かえでさん。', '「友人代表のスピーチ、お願いしてもいい？」'], pick: [
+    { t: '「よろこんで」', st: 4, bond: 6, speech: 1, out: '「助かる！ 5分でお願い」。その日から、メモ帳に「スピーチ案」が7つできた。' }, { t: '「スピーチは苦手。でも、必ず行くよ」', st: -2, bond: 4, out: '「来てくれるのが、いちばんうれしい」。早川さんは、もう次の人に電話をかけていた。' }] },
+  wed2: { who: 'haya', scene: 1, title: '早川さんの結婚式', text: ['受付で、ご祝儀を渡した。早川さんは、朝からずっと緊張している。', '司会の人に名前を呼ばれた。スピーチの番だ。何から話す？'], pick: [
+    { t: '「早川さんは、エレベーターにも謝る人です」', st: -10, bond: 10, d: { comm: 3 }, out: '会場がいちばん笑った。早川さんは、笑いながら「すみません」と言った。' }, { t: '「困ったとき、いつも先に来てくれました」', st: -8, bond: 12, d: { comm: 3 }, out: '会場が静かになった。早川さんは泣かないように、ずっと天井を見ていた。となりの席の三浦さんが、先に泣いていた。' }, { t: '「お2人の門出に、不具合はありません」', st: -8, bond: 8, d: { comm: 1, curio: 2 }, out: '会社の人の席だけが、大笑いした。かえでさんには、早川さんがあとで10分かけて説明したらしい。' }] },
+  wed3: { who: 'haya', scene: 1, title: '早川さんの結婚式', text: ['受付で、ご祝儀を渡した。早川さんは、朝からずっと緊張している。', '2人が入ってきた。早川さんが、こちらに気づいて手をふった。'], pick: [
+    { t: '「おめでとう！」と、大きく手をふる', st: -10, bond: 8, out: '早川さんは、手をふり返そうとしてつまずいた。かえでさんが、片手で支えた。いい2人だと思った。' }, { t: '「写真は、まかせて」', st: -6, bond: 8, d: { color: 2 }, out: '312枚撮った。いちばんよく撮れたのは、ケーキを見つめる三浦さんだった。' }] },
+});
 // 34歳の春。how: ホームに出す近づき方
 const ENDS = {
   pair: { name: '2人で暮らす', how: '合コンで出会い、デートを重ねて、一緒に暮らす', text: '朝、台所から{n}さんの鼻歌が聞こえる。今日は2人とも休みだ。どこへ行くかは、まだ決めていない。' },
@@ -99,6 +109,7 @@ function month(st, p, rep, h) { // 毎月のこと
   const L = st.life, l = L.love;
   if (L.blue > 0) { L.blue--; if (!L.blue) { h.raise(st, 'comm', 3, rep); st.log.push({ m: st.month, text: '失恋から立ち直った' }); rep.healed = 1; } }
   if (L.cat) { st.money = Math.max(0, h.cut1(st.money - 1)); st.stress = Math.max(0, st.stress - 1); }
+  if (!L.blue && st.month < 143) { if (!('wed1' in L.seen)) { if (st.month >= WED.from) push(L, 'wed1', rep); } else if (L.wed && st.month >= L.wed) { L.wed = 0; push(L, L.speech ? 'wed2' : 'wed3', rep); } } // 早川さんの結婚式
   if (!l) return; const m = LOVERS[l.k].month; st.stress = Math.max(0, Math.min(99, st.stress + (m.st || 0))); for (const k in m.d) h.raise(st, k, m.d[k] * (1 - st.stats[k] / 125), rep);
   if (p.go !== 'date') { if (p.a === 'off' || p.a === 'rest' && !p.go) { l.miss = Math.max(0, l.miss - MISS.home); l.near = Math.min(100, l.near + 3); } else l.miss += L.lived ? 0.5 : 1; } // 家で休む月は、家で会える
   if (L.evs.some(id => ['warn', 'bye'].includes(id))) { l.miss = Math.min(l.miss, BYE - 1); return; } // 返事をするまでは、別れない
@@ -110,7 +121,7 @@ function month(st, p, rep, h) { // 毎月のこと
 const first = st => st.life.evs[0], evOf = (st, id) => id === 'love' ? { ...LOVERS[st.life.love.k].ev, who: 'love' } : EVENTS[id];
 function view(st) { // いちばん前の出来事。文に名前を入れて返す
   const L = st.life, id = first(st); if (!id) return null; if (id === 'gokon') return { id, title: '合コン', who: 'gokon', cand: L.cand }; const e = evOf(st, id), f = s => put(s, L.love);
-  return { id, title: e.title, who: e.who, text: [...e.text, ...(id === 'warn' && e.more[(L.love.sorry || 0)] ? [e.more[L.love.sorry]] : [])].map(f), pick: e.pick.map((x, i) => ({ ...x, i, poor: (x.pay || 0) > st.money })) };
+  return { id, title: e.title, who: e.who, scene: e.scene, text: [...e.text, ...(id === 'warn' && e.more[(L.love.sorry || 0)] ? [e.more[L.love.sorry]] : [])].map(f), pick: e.pick.map((x, i) => ({ ...x, i, poor: (x.pay || 0) > st.money })) };
 }
 function start(st, i) { // 合コンで選ぶ。-1 は見送り
   const L = st.life; if (first(st) !== 'gokon') return null; const c = L.cand[i]; L.evs.shift(); L.cand = null; if (!c) return { none: 1 }; const again = L.ex.includes(c.k + c.s);
@@ -123,6 +134,12 @@ function reply(st, i, h) {
   if (x.near) l.near = Math.max(0, Math.min(100, l.near + x.near)); if (x.meet) { l.miss = 0; l.told = 0; } if (x.sorry) l.sorry++;
   if (x.no) L.wait[id] = st.month + evOf(st, id).again; else if (!['warn', 'love', 'bye'].includes(id)) L.seen[id] = i;
   if (x.lived) { L.lived = 1; log(`${who(l).name}さんと一緒に暮らしはじめた`); } if (x.cat) { L.cat = 1; log('川沿いのねこを、家にむかえた'); } if (x.crew) { L.crew = 1; log('ナオさんたちが、部屋に集まるようになった'); } if (id === 'live1') log('ライブで、ナオさんと友人になった');
+  if (x.bond) st.bond.haya = Math.min(100, st.bond.haya + x.bond);
+  if (id === 'wed1') { L.wed = st.month + WED.after; L.speech = x.speech ? 1 : 0; log('早川さんから、結婚式の招待状が届いた'); }
+  if (id === 'wed2' || id === 'wed3') { // これまでのことが、式に出てくる
+    const poor = st.money < WED.gift; r.gift = h.cut1(Math.min(st.money, WED.gift)); st.money = h.cut1(st.money - r.gift); log(id === 'wed2' ? '早川さんの結婚式で、スピーチをした' : '早川さんの結婚式に出た');
+    r.help = [...(st.exps.includes('side') ? ['銭湯のおばあさんも来ていた。あのアプリで、式場の混み具合を調べようとしていた。'] : []), ...(st.odd && st.odd.had.includes('pair') ? ['ケーキには「ふたりの共同制作」と書いてあった。どこかで聞いた言葉だ。'] : []), ...(l ? [put('帰り道、{n}さんに写真を送った。「いい式だね」と、すぐに返事が来た。', l)] : []), ...(poor ? ['ご祝儀で、貯金がなくなった。今月の昼ごはんは、おにぎりだ。'] : [])]; if (l) l.near = Math.min(100, l.near + 4);
+  }
   if (id === 'bye') { // 仲のいい人が多いほど、早く立ち直る
     r.help = [...(h.near(st, 'miura') && st.bond.miura >= 25 ? ['次の朝、机に飴が3つ置いてあった。三浦さんは、何も聞かなかった。'] : []), ...(st.bond.haya >= 25 ? ['早川さんが銭湯に誘ってくれた。湯船で、2人ともずっと黙っていた。'] : []), ...(L.fr >= 30 ? ['ナオさんから、元気の出る曲が12曲送られてきた。'] : [])];
     L.blue = 4 - r.help.length; r.blue = L.blue; st.stress = Math.min(95, st.stress + 20); if (!L.ex.includes(l.k + l.s)) L.ex.push(l.k + l.s); L.evs = L.evs.filter(e => !['love', 'home', 'warn'].includes(e)); L.love = null; L.lived = 0; for (const p of [...st.plan, st.auto]) if (p && p.go === 'date') delete p.go; log(`${who(l).name}さんと別れた`);
@@ -133,9 +150,9 @@ function reply(st, i, h) {
 const near = st => { const L = st.life, l = L.love; return { pair: L.lived ? 100 : l ? 15 + l.near * 0.75 : 0, crew: L.crew ? 100 : Math.min(90, L.fr), cat: L.cat ? 100 : Math.min(90, (L.n.walk || 0) * 11), work: Math.min(100, st.jobs.ok / OK * 100) }; };
 function ending(st) { // 望んだ暮らしに届いていればそれ。届いていなければ、いちばん近くにあるもの
   const L = st.life, n = near(st), hit = k => n[k] >= 100, goal = L.goal, end = goal && hit(goal) ? goal : ['pair', 'crew', 'cat', 'work'].find(hit) || 'work', e = ENDS[end], also = [];
-  if (end !== 'pair' && L.love) also.push(put(L.lived ? '家に帰ると、{n}さんが「おかえり」と言った。' : '{n}さんから「お祝い、いつにする？」と連絡が来た。', L.love)); if (end !== 'crew' && L.crew) also.push('ナオさんから、次のライブの日程が届いた。'); if (end !== 'cat' && L.cat) also.push('足もとで、ねこが大きく伸びをした。');
+  if (end !== 'pair' && L.love) also.push(put(L.lived ? '家に帰ると、{n}さんが「おかえり」と言った。' : '{n}さんから「お祝い、いつにする？」と連絡が来た。', L.love)); if (end !== 'crew' && L.crew) also.push('ナオさんから、次のライブの日程が届いた。'); if (end !== 'cat' && L.cat) also.push('足もとで、ねこが大きく伸びをした。'); if ('wed2' in L.seen || 'wed3' in L.seen) also.push('早川さんとかえでさんから、焼きたてのパンが届いた。');
   return { end, name: e.name, text: put(end === 'work' && !hit('work') ? e.small : e.text, L.love), also, dream: goal === end && hit(end), big: hit('work') };
 }
-const api = { cands, SEXES, SETS, PLACES, LIKES, LOVERS, NAO, FANS, EVENTS, ENDS, OK, WARN, BYE, fresh, who, put, why, costOf, outing, month, first, view, start, reply, near, ending };
+const api = { WED, cands, SEXES, SETS, PLACES, LIKES, LOVERS, NAO, FANS, EVENTS, ENDS, OK, WARN, BYE, fresh, who, put, why, costOf, outing, month, first, view, start, reply, near, ending };
 if (typeof module !== 'undefined') module.exports = api; else root.Life = api;
 })(typeof window !== 'undefined' ? window : globalThis);

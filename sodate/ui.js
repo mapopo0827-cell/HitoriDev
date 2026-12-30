@@ -84,16 +84,16 @@ function replyView(r) {
   ${r.closer ? `<p class="got">${p.name}さんとは、${r.bond}になった。</p>` : ''}${btn('next', st.wait ? '続きへ進む' : '部屋へ戻る', 'go')}`);
 }
 // ---- 仕事以外の暮らし ----
-const lifeWho = (w, face, l = st.life.love) => w === 'cat' ? Art.catPic() : w === 'nao' ? Art.pal('nao', null, face) : l ? Art.pal('love', l, face) : '';
-const lifeName = (w, l = st.life.love) => w === 'cat' ? '川沿いで' : w === 'nao' ? 'ライブで' : l ? `恋人の${Life.who(l).name}さん` : '', lifeTitle = () => { const v = Life.view(st); return v.id === 'gokon' ? '合コンで、声をかけられた' : v.id === 'bye' ? `${Life.who(st.life.love).name}さんから、話があるらしい` : v.title; };
+const lifeWho = (w, f, l = st.life.love) => w === 'haya' ? face('haya', { face: f }) : w === 'cat' ? Art.catPic() : w === 'nao' ? Art.pal('nao', null, f) : l ? Art.pal('love', l, f) : '';
+const lifeName = (w, l = st.life.love) => w === 'haya' ? '早川さん' : w === 'cat' ? '川沿いで' : w === 'nao' ? 'ライブで' : l ? `恋人の${Life.who(l).name}さん` : '', lifeTitle = () => { const v = Life.view(st); return v.id === 'gokon' ? '合コンで、声をかけられた' : v.id === 'bye' ? `${Life.who(st.life.love).name}さんから、話があるらしい` : v.title; };
 function lifeCard() { // ホームに出す。放っておいても消えない
   const v = Life.view(st); if (!v || st.wait) return '';
-  return `<section class="offer meet love"><div class="who">${v.id === 'gokon' ? Art.pal('love', v.cand[0]) : lifeWho(v.who, v.id === 'bye' ? 'tired' : 'ok')}<div><p>${v.id === 'gokon' ? '合コンの帰り道' : lifeName(v.who)}</p><h2>${lifeTitle()}</h2></div></div>${btn('life', '話を聞く', 'go')}</section>`;
+  return `<section class="offer meet love"><div class="who">${v.id === 'gokon' ? Art.pal('love', v.cand[0]) : lifeWho(v.who, v.id === 'bye' ? 'tired' : 'ok')}<div><p>${v.id === 'gokon' ? '合コンの帰り道' : lifeName(v.who)}</p><h2>${lifeTitle()}</h2></div></div>${btn('life', v.scene ? '式に行く' : '話を聞く', 'go')}</section>`;
 }
 function lifeView() {
   const v = Life.view(st); if (!v) return next();
   if (v.id === 'gokon') return show(`<h2>${v.cand.length}人から声をかけられた</h2><p>「また会いませんか」と、連絡先をもらった。だれに連絡する？</p><div class="opts">${v.cand.map((c, i) => btn('love:' + i, `<span class="who">${Art.pal('love', c)}<span><b>${Life.who(c).name}さん</b><small class="jobname">${Life.LOVERS[c.k].job}</small><small>${st.life.ex.includes(c.k + c.s) ? '「ひさしぶり。元気だった？」' : `「${Life.LOVERS[c.k].line}」`}</small></span></span>`, 'opt cand')).join('')}</div>${btn('love:-1', '今回は、だれにも連絡しない', 'link')}`);
-  show(`<div class="who chat">${lifeWho(v.who, v.id === 'bye' || v.id === 'warn' ? 'tired' : 'ok')}<div><p>${lifeName(v.who)}</p><h2>${v.title}</h2></div></div>${v.text.map(t => `<p>${t}</p>`).join('')}<div class="opts">${v.pick.map(x => btn('answer:' + x.i, `<b>${Voices.life(v.id, st.life.love, x.i, st.kind, x.t)}</b>${x.pay ? `<small>${x.poor ? `お金が足りない（${yen(x.pay)}必要）` : `貯金から${yen(x.pay)}`}</small>` : ''}`, 'opt', x.poor ? 'disabled' : '')).join('')}</div>${st.wait ? '' : btn('later', 'あとで返事する', 'link')}`);
+  show(`${v.scene ? `<div class="endhead"><h2>${v.title}</h2>${Art.still('wedding', st, v.id === 'wed2')}</div>` : `<div class="who chat">${lifeWho(v.who, v.id === 'bye' || v.id === 'warn' ? 'tired' : 'ok')}<div><p>${lifeName(v.who)}</p><h2>${v.title}</h2></div></div>`}${v.text.map(t => `<p>${t}</p>`).join('')}<div class="opts">${v.pick.map(x => btn('answer:' + x.i, `<b>${Voices.life(v.id, st.life.love, x.i, st.kind, x.t)}</b>${x.pay ? `<small>${x.poor ? `お金が足りない（${yen(x.pay)}必要）` : `貯金から${yen(x.pay)}`}</small>` : ''}`, 'opt', x.poor ? 'disabled' : '')).join('')}</div>${st.wait ? '' : btn('later', 'あとで返事する', 'link')}`);
 }
 const lifeEnd = () => btn('next', st.wait ? '続きへ進む' : '部屋へ戻る', 'go');
 function loveView(r) { // 付き合いはじめた
@@ -101,7 +101,7 @@ function loveView(r) { // 付き合いはじめた
 }
 function answerView(r) {
   const s = r.st || 0, bye = r.id === 'bye'; show(`<div class="who chat">${r.cat ? Art.catPic() : lifeWho(r.who, bye || r.sorry ? 'tired' : 'happy', r.love)}<div><p>${r.say}</p></div></div><p>${r.out}</p>${(r.help || []).map(t => `<p>${t}</p>`).join('')}
-  ${bye ? `<p class="warn">${r.blue}か月、伸びが半分になります。${r.help.length ? '気にかけてくれる人がいて、立ち直りが早くなりました。' : '仲のいい人が多いほど、早く立ち直れます。'}</p>` : ''}<p class="chips">${chips(r.d || {})}${s ? `<span class="chip ${s > 0 ? 'down' : ''}">ストレス ${s > 0 ? '+' : '−'}${Math.abs(s)}</span>` : ''}${r.up ? `<span class="chip">月給 +${yen(r.up)}</span>` : ''}${r.pay ? `<span class="chip down">貯金 −${yen(r.pay)}</span>` : ''}</p>${r.cat ? '<p class="sub">ごはん代に毎月1万円かかります。ストレスは毎月1減ります。</p>' : ''}${lifeEnd()}`);
+  ${bye ? `<p class="warn">${r.blue}か月、伸びが半分になります。${r.help.length ? '気にかけてくれる人がいて、立ち直りが早くなりました。' : '仲のいい人が多いほど、早く立ち直れます。'}</p>` : ''}<p class="chips">${chips(r.d || {})}${s ? `<span class="chip ${s > 0 ? 'down' : ''}">ストレス ${s > 0 ? '+' : '−'}${Math.abs(s)}</span>` : ''}${r.up ? `<span class="chip">月給 +${yen(r.up)}</span>` : ''}${r.pay ? `<span class="chip down">貯金 −${yen(r.pay)}</span>` : ''}${r.gift ? `<span class="chip down">ご祝儀 −${yen(r.gift)}</span>` : ''}</p>${r.cat ? '<p class="sub">ごはん代に毎月1万円かかります。ストレスは毎月1減ります。</p>' : ''}${lifeEnd()}`);
 }
 const lifeNow = () => { const L = st.life; return { pair: L.lived ? '一緒に暮らしている' : L.love ? `${Life.who(L.love).name}さんと付き合っている` : '恋人はいない', crew: L.crew ? '部屋に集まる仲間がいる' : 'live1' in L.seen ? 'ナオさんと友人になった' : 'まだ、だれとも知り合っていない', cat: L.cat ? 'ねこと暮らしている' : L.n.walk ? `散歩 ${L.n.walk}回` : 'まだ、ねこに会っていない', work: `依頼の成功 ${st.jobs.ok}回` }; };
 function goalCard() { // 34歳の春に、どんな暮らしをしていたいか
